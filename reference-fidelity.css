@@ -2107,10 +2107,6 @@ body.todak-reference.tutorialPresentationReady #tutorialHand[data-target-kind=ve
 }
 .todak-reference.ref-finished #sheet .ref-result-links #nextBtn { color: var(--ref-blue); margin-inline-start: auto; }
 .todak-reference.ref-finished #sheet .ref-result-links [hidden] { display: none !important; }
-.todak-reference.ref-finished[data-ui-layout=sheet] #sheet.open {
-  height: auto !important;
-  max-height: min(47dvh, 360px) !important;
-}
 body.todak-reference #refToolDock :is(#tools,#dtools,#rackGlaze) :is(.chip,.rackTool) {
   border: 0 !important;
 }
@@ -2389,7 +2385,6 @@ body.todak-reference[data-ref-workspace=side].ref-editing #sheet.open {
   .todak-reference.ref-finished #sheet .sheetHead #sheetToggle { font-size: 0; min-width: 32px; }
   .todak-reference.ref-finished #sheet .sheetHead #sheetToggle::after { content: "▴"; }
   .todak-reference.ref-finished #sheet.open .sheetHead #sheetToggle::after { content: "▾"; }
-  .todak-reference.ref-finished[data-ui-layout=sheet] #sheet.open { max-height: min(245px, 44dvh) !important; }
   .todak-reference.ref-finished #sheetGrab { display: none; }
   .todak-reference.ref-finished #sheetBody { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .todak-reference #cardDlg .ui-card-preview #card { max-height: min(29dvh, 260px); }
@@ -2612,7 +2607,7 @@ body.todak-reference[data-ref-workspace]:not([data-ref-workspace=""]).ref-editin
   padding-block-end: env(safe-area-inset-bottom);
 }
 body.todak-reference[data-ref-workspace=stacked].ref-finished[data-ui-layout=sheet] #sheet.open {
-  max-height: min(225px, 36dvh, var(--mobile-sheet-height, 225px)) !important;
+  max-height: min(var(--result-sheet-height, 100dvh), calc(100dvh - var(--result-sheet-top, 110px))) !important;
 }
 .todak-reference[data-ref-workspace=stacked].ref-finished #sheet #sheetGrab {
   display: grid;
@@ -2846,9 +2841,6 @@ body.todak-reference:is([data-ref-form=notebook], [data-ref-form^=tablet]).ref-e
 }
 body.todak-reference[data-ref-form^=tablet].ref-finished #ui-appearance-dialog[data-kind=background] {
   top: var(--ref-tablet-picker-top, 72px);
-}
-body.todak-reference[data-ref-form=tablet-portrait].ref-finished[data-ui-layout=sheet] #sheet.open {
-  max-height: min(275px, 36dvh, var(--mobile-sheet-height, 275px)) !important;
 }
 .todak-reference[data-ref-form=tablet-portrait].ref-finished #sheet .sheetHead #sheetTitle { order: 0; }
 .todak-reference[data-ref-form=tablet-portrait].ref-finished #sheet .sheetHead .ref-result-points { order: 1; margin-inline-end: auto; }

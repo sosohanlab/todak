@@ -61,9 +61,9 @@ html[data-todak-boot] #homeScene img {
 <link rel="preload" as="image" href="renewal-assets/home-wheel-mobile.webp?v=8ebe34845837" media="(orientation: portrait) and (width < 600px)" fetchpriority="high">
 <link rel="preload" as="style" href="renewal.css?v=4399c89be0e0">
 <link rel="preload" as="style" href="reference-layout.css?v=887f063d5092">
-<link rel="preload" as="style" href="reference-fidelity.css?v=94d7918418c8">
+<link rel="preload" as="style" href="reference-fidelity.css?v=e29ee2a60786">
 <link rel="preload" as="script" href="renewal.js?v=049c79bc75dd">
-<link rel="preload" as="script" href="reference-layout.js?v=05355fbb3d37">
+<link rel="preload" as="script" href="reference-layout.js?v=655780a0bf5d">
 <link rel="preload" as="script" href="photo-backgrounds.js?v=c6369af1a5d0">
 <link rel="preload" as="script" href="tool-images.js?v=877579dbf474">
 <link rel="preload" as="style" href="experience-polish.css?v=215f90244496">
@@ -1487,9 +1487,20 @@ function clampPhotoView(){
 function clampPan(){
   if(st.stage==="done"){clampPhotoView();return;}
   if(Z<=1){CX=CX0; BASE=BASE0; return;}
+  if(overheadEditing()){
+    var view=TodakWheel.layout(true),limit=view.r*(Z-1);
+    var centerX=CX0+(view.x-CX0)*(1-Z),centerY=BASE0+(view.y-BASE0)*(1-Z);
+    CX=clamp(CX,centerX-limit,centerX+limit);
+    BASE=clamp(BASE,centerY-limit,centerY+limit);
+    return;
+  }
   var rMax=0; for(var i=0;i<N;i++){if(st.radii[i]>rMax)rMax=st.radii[i];}
   CX=clamp(CX,CX0-rMax*SV,CX0+rMax*SV);
   BASE=clamp(BASE,BASE0-150,BASE0-150+st.height*SV);
+}
+function overheadEditing(){
+  var wheel=window.TodakWheel;
+  return (st.stage==='deco'||st.stage==='glaze')&&wheel&&(wheel.top()||wheel.bottom());
 }
 function sizeUI(){
   var sz=curSize(), mm=sz*20;
@@ -5250,6 +5261,7 @@ cv.addEventListener("wheel",function(e){
 
 var workspaceLayoutHeight=-1,workspaceLayoutWidth=-1;
 function layoutWorkspace(resizeElsewhere){
+ if(st.stage==='done'&&$('sheet').classList.contains('sheetDragging'))return;
  var mobile=uiUsesSheet(),box=$('sheet').getBoundingClientRect();
  var appBox=stageEl.parentElement.getBoundingClientRect(),hudBox=stageEl.querySelector('.hud').getBoundingClientRect(),toolbar=stageEl.querySelector('.stageToolbar');
  var available=mobile?appBox.width:Math.max(240,box.left-appBox.left-12);
@@ -5669,7 +5681,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
 /* Free wheel throwing: axisymmetric profiles and a separate, planar inner surface. */
 (function(){
  var top=false,glazeBrush=false,glazeMode=null,active=null,last=null,history=[],topLayer=mk(768,768),strokeBase=mk(768,768),strokeInk=mk(768,768),loaded=null,topVersion=0,changed=false;
- var forms={},topBrushPaths=[],pendingTop=null,topSurfaceKey="",topSurfaceRows=null,topBaseKey="",topBase=null,topClip=null,insideClip=null;
+ var forms={},topBrushPaths=[],firstTopTouch=null,pendingTop=null,topSurfaceKey="",topSurfaceRows=null,topBaseKey="",topBase=null,topClip=null,insideClip=null;
  // Free throwing always starts with one lump; existing saved profiles remain valid.
  Array.from($('presets').querySelectorAll('button')).forEach(function(b){if(b.dataset.p!=='lump')b.remove();});
  $('f-presets').hidden=true;
@@ -5699,10 +5711,18 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
  function loadTop(){loadTopCut();if(loaded===st.topPaint)return;loaded=st.topPaint||null;topLayer.x.clearRect(0,0,768,768);if(loaded){var expected=loaded;loadTex(loaded,topLayer,function(){if(st.topPaint===expected){topVersion++;dirty=true;}});}}
  function commitTop(){saveTopCut();var pixels=topLayer.x.getImageData(0,0,768,768).data,used=false;for(var i=3;i<pixels.length;i+=4)if(pixels[i]){used=true;break;}st.topPaint=used?topLayer.c.toDataURL():null;loaded=st.topPaint;topVersion++;texVer++;dirty=cardDirty=true;}
  var oldClear=clearDeco;clearDeco=function(){oldClear();st.topCarve=null;topCutLoaded=null;topCarve.x.clearRect(0,0,768,768);topCutVersion++;st.topPaint=null;loaded=null;topLayer.x.clearRect(0,0,768,768);history=[];topVersion++;bottom=false;bottomHistory=[];st.bottomPaint=st.bottomCarve=null;bottomPaint.x.clearRect(0,0,768,768);bottomCarve.x.clearRect(0,0,768,768);bottomLoaded={};loadBottom();};
- var oldStage=setStage;setStage=function(s){active=null;pendingTop=null;bottom=false;bottomActive=null;bottomPending=null;if($('wheelBottom-done')){$('wheelBottom-done').textContent='밑바닥 보기';$('wheelBottom-done').setAttribute('aria-pressed','false');}top=false;glazeBrush=false;glazeMode=null;if($('glazeBrush'))$('glazeBrush').checked=false;oldStage(s);loadTop();refresh();};
+ var oldStage=setStage;setStage=function(s){active=null;pendingTop=null;bottom=false;bottomActive=null;firstTopTouch=firstBottomTouch=bottomPending=null;if($('wheelBottom-done')){$('wheelBottom-done').textContent='밑바닥 보기';$('wheelBottom-done').setAttribute('aria-pressed','false');}top=false;glazeBrush=false;glazeMode=null;if($('glazeBrush'))$('glazeBrush').checked=false;oldStage(s);loadTop();refresh();};
  var oldFields=itemFields;itemFields=function(it){it=oldFields(it);if(st.topPaint){it.topPaint=st.topPaint;if(it.communityVisual)it.communityVisual.topPaint=st.topPaint;}['bottomPaint','bottomCarve','topCarve'].forEach(function(key){it[key]=st[key]||null;if(it.communityVisual)it.communityVisual[key]=it[key];});return it;};
  var oldData=photoData;photoData=function(){loadTop();var d=oldData();if(st.topPaint){d.topOverlay=topLayer.c;d.topOpacity=pigmentOpacity();d.topRadius=Math.max.apply(null,st.radii);d.key+='|top:'+topVersion;}loadBottom();d.bottomOverlay=st.bottomPaint?bottomPaint.c:null;d.bottomCarve=st.bottomCarve?bottomCarve.c:null;d.topCarve=st.topCarve?topCarve.c:null;if(d.topCarve)d.topRadius=Math.max.apply(null,st.radii);d.key+="|top-cut:"+topCutVersion;d.bottomOpacity=pigmentOpacity();d.key+='|bottom:'+bottomVersion;d.decorationRevision=[topVersion,topCutVersion,bottomVersion,bottomReliefVersion].join(':');return d;};
- function topLayout(){if(window.TodakViewLayout)return TodakViewLayout(Math.max.apply(null,st.radii),innerAt(1));var unit=W/Math.max(1,stageEl.clientWidth),wide=!uiUsesSheet(),right=wide?Math.min(W*.45,530*unit):0;var available=Math.max(W*.35,W-right),r=Math.min(available*.42,HC*.32),cy=HC*.55;if(!wide){var toolbar=stageEl.querySelector('.stageToolbar'),box=cv.getBoundingClientRect(),nav=toolbar&&toolbar.getBoundingClientRect(),safe=nav&&nav.height?Math.max(80*unit,(nav.bottom-box.top+38)*unit):80*unit;r=Math.min(available*.42,Math.max(60*unit,HC-safe-18*unit)*.46);cy=safe+r;}var center=wide?W/2:available/2;if(window.TodakResponsive&&innerWidth<1200){var box=cv.getBoundingClientRect(),safe=(Math.max($('ui-work-info').getBoundingClientRect().bottom,$('ui-work-views').getBoundingClientRect().bottom)-box.top+16)*unit,area=uiUsesSheet()?stageEl.clientWidth:Math.max(240,$('sheet').getBoundingClientRect().left-12);center=area*unit/2;r=Math.max(18*unit,Math.min((area-30)*unit/2,(HC-safe-16*unit)/2));cy=safe+r;}return {x:center,y:cy,r:r,cm:Math.max.apply(null,st.radii),opening:innerAt(1)};}
+ function fittedTopLayout(){if(window.TodakViewLayout)return TodakViewLayout(Math.max.apply(null,st.radii),innerAt(1));var unit=W/Math.max(1,stageEl.clientWidth),wide=!uiUsesSheet(),right=wide?Math.min(W*.45,530*unit):0;var available=Math.max(W*.35,W-right),r=Math.min(available*.42,HC*.32),cy=HC*.55;if(!wide){var toolbar=stageEl.querySelector('.stageToolbar'),box=cv.getBoundingClientRect(),nav=toolbar&&toolbar.getBoundingClientRect(),safe=nav&&nav.height?Math.max(80*unit,(nav.bottom-box.top+38)*unit):80*unit;r=Math.min(available*.42,Math.max(60*unit,HC-safe-18*unit)*.46);cy=safe+r;}var center=wide?W/2:available/2;if(window.TodakResponsive&&innerWidth<1200){var box=cv.getBoundingClientRect(),safe=(Math.max($('ui-work-info').getBoundingClientRect().bottom,$('ui-work-views').getBoundingClientRect().bottom)-box.top+16)*unit,area=uiUsesSheet()?stageEl.clientWidth:Math.max(240,$('sheet').getBoundingClientRect().left-12);center=area*unit/2;r=Math.max(18*unit,Math.min((area-30)*unit/2,(HC-safe-16*unit)/2));cy=safe+r;}return {x:center,y:cy,r:r,cm:Math.max.apply(null,st.radii),opening:innerAt(1)};}
+ function topLayout(fittedOnly){
+  var view=fittedTopLayout();
+  if(fittedOnly||Z===1||!overheadEditing())return view;
+  view.x=CX+(view.x-CX0)*Z;
+  view.y=BASE+(view.y-BASE0)*Z;
+  view.r*=Z;
+  return view;
+ }
  // Orthographic overhead visibility from the actual outer and inner profiles.
  function topSurface(l){var key=[st.height,st.floor,st.radii.join(','),st.inner.join(',')].join('|');if(key===topSurfaceKey&&topSurfaceRows)return topSurfaceRows;var count=240,rows=new Array(count),dr=l.cm/count;
   function put(radius,y,inside){var k=Math.max(0,Math.min(count-1,Math.floor(radius/dr)));if(!rows[k]||y>=rows[k].y)rows[k]={y:y,inside:inside};}
@@ -5779,7 +5799,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
  c.restore();if(erase){var cut=strokeInk.x;cut.save();cut.strokeStyle=cut.fillStyle='#fff';cut.lineWidth=size*2;cut.lineCap=cut.lineJoin='round';cut.beginPath();cut.moveTo(last?last.x:h.x,last?last.y:h.y);cut.lineTo(h.x,h.y);cut.stroke();cut.beginPath();cut.arc(h.x,h.y,size,0,TWO);cut.fill();cut.restore();eraseTopCut();}if(!erase){topLayer.x.clearRect(0,0,768,768);topLayer.x.drawImage(strokeBase.c,0,0);topLayer.x.save();topLayer.x.globalAlpha=st.stage==='glaze'?Number($('glazeOpacity').value)/100:dOpacity;topLayer.x.drawImage(strokeInk.c,0,0);topLayer.x.restore();}changed=true;last=h;topVersion++;dirty=true;}
  function paintSide(p,first){var hit=hitSurface(p.x,p.y);if(!hit){ptr.last=null;return;}if(Number($('glazeOpacity').value)>0){changed=true;var zone=Math.min(3,Math.floor(hit.u*4))+4*Math.min(3,Math.floor(hit.v*4));st.appraisalGlaze=(st.appraisalGlaze||0)|(1<<zone);}var saved={t:dTool,p:dPig,c:dColor,s:dSizeV.brush,o:dOpacity,r:dRing};dTool='brush';dPig='custom';dColor=brushColor();dOpacity=Number($('glazeOpacity').value)/100;dRing=false;dSizeV.brush=Math.log(Number($('glazeBrushSize').value)/RANGE.brush[0])/Math.log(RANGE.brush[1]/RANGE.brush[0]);if(checks){var col=Math.floor(hit.u*16),row=Math.floor((1-hit.v)*12),key=col+','+row;if(!visited[key]){paint.x.save();paint.x.globalAlpha=dOpacity;paint.x.fillStyle=css(dColor);paint.x.fillRect(col*TW/16,row*TH/12,TW/16+.5,TH/12+.5);paint.x.restore();visited[key]=true;hasPaint=true;texVer++;dirty=true;}}else applyDeco(hit,first||!ptr.last);dTool=saved.t;dPig=saved.p;dColor=saved.c;dSizeV.brush=saved.s;dOpacity=saved.o;dRing=saved.r;}
   // Underside decoration has its own paint and signed relief, independent of the inner floor.
- var bottom=false,bottomPaint=mk(768,768),bottomCarve=mk(768,768),bottomInk=mk(768,768),bottomStart=mk(768,768),bottomCutStart=mk(768,768),bottomHistory=[],bottomVersion=0,bottomReliefVersion=0,bottomKey='',bottomBase=null,bottomActive=null,bottomPending=null,bottomLast=null,bottomPaths=[],bottomChanged=false,bottomLoaded={};
+ var bottom=false,bottomPaint=mk(768,768),bottomCarve=mk(768,768),bottomInk=mk(768,768),bottomStart=mk(768,768),bottomCutStart=mk(768,768),bottomHistory=[],bottomVersion=0,bottomReliefVersion=0,bottomKey='',bottomBase=null,bottomActive=null,firstBottomTouch=null,bottomPending=null,bottomLast=null,bottomPaths=[],bottomChanged=false,bottomLoaded={};
  function bottomLayout(){var l=topLayout();l.cm=Math.max(.1,rAt(0));l.fraction=Math.max(.01,Math.min(1,l.cm/Math.max.apply(null,st.radii)));return l;}
  function loadBottom(){['bottomPaint','bottomCarve'].forEach(function(key){var url=st[key]||null,target=key==='bottomPaint'?bottomPaint:bottomCarve;if(bottomLoaded[key]===url)return;bottomLoaded[key]=url;target.x.clearRect(0,0,768,768);if(url){var im=new Image();im.onload=function(){if(st[key]!==url)return;target.x.clearRect(0,0,768,768);target.x.drawImage(im,0,0,768,768);bottomVersion++;bottomReliefVersion++;dirty=true;};im.src=url;}bottomVersion++;bottomReliefVersion++;});}
  function bottomCommit(){function saved(layer){var a=layer.x.getImageData(0,0,768,768).data;for(var i=3;i<a.length;i+=4)if(a[i])return layer.c.toDataURL();return null;}st.bottomPaint=saved(bottomPaint);st.bottomCarve=saved(bottomCarve);bottomLoaded.bottomPaint=st.bottomPaint;bottomLoaded.bottomCarve=st.bottomCarve;bottomVersion++;texVer++;dirty=cardDirty=true;}
@@ -5805,16 +5825,16 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   return bottomBase.c;
  }
  function drawBottom(){if(bottomPending){var p=bottomPending;bottomPending=null;bottomStroke(p,false);}var l=bottomLayout(),foot=l.r*l.fraction;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HC);drawScene();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(bottomImage(),l.x-l.r,l.y-l.r,l.r*2,l.r*2);ctx.save();ctx.beginPath();ctx.arc(l.x,l.y,foot,0,TWO);ctx.clip();ctx.globalAlpha=pigmentOpacity();ctx.drawImage(bottomPaint.c,l.x-foot,l.y-foot,foot*2,foot*2);ctx.restore();}
- cv.addEventListener('pointerdown',function(e){if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;e.preventDefault();e.stopImmediatePropagation();if(st.stage==='done')return;if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}if(bottomActive!==null)return;pos(e);if(!bottomHit(ptr))return;loadBottom();bottomActive=e.pointerId;bottomChanged=false;bottomPending=null;bottomLast=null;bottomPaths=[];bottomRemember();bottomStart.x.clearRect(0,0,768,768);bottomStart.x.drawImage(bottomPaint.c,0,0);bottomCutStart.x.clearRect(0,0,768,768);bottomCutStart.x.drawImage(bottomCarve.c,0,0);bottomInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);toolPreview(e);bottomStroke(ptr,true);},true);
- cv.addEventListener('pointermove',function(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pos(e);toolPreview(e);bottomPending={x:ptr.x,y:ptr.y};dirty=true;},true);
- function bottomEnd(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(bottomPending){bottomStroke(bottomPending,false);bottomPending=null;}bottomActive=null;bottomLast=null;activeCursor.hidden=true;if(bottomChanged){bottomCommit();if(st.stage==='deco'&&dTool!=='erase'&&dTool!=='carve')markUsed();}else bottomHistory.pop();}
+ cv.addEventListener('pointerdown',function(e){if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;e.preventDefault();e.stopImmediatePropagation();if(st.stage==='done')return;if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}if(bottomActive!==null)return;pos(e);if(!bottomHit(ptr))return;loadBottom();bottomActive=e.pointerId;bottomChanged=false;bottomPending=null;bottomLast=null;bottomPaths=[];bottomRemember();bottomStart.x.clearRect(0,0,768,768);bottomStart.x.drawImage(bottomPaint.c,0,0);bottomCutStart.x.clearRect(0,0,768,768);bottomCutStart.x.drawImage(bottomCarve.c,0,0);bottomInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);toolPreview(e);if(e.pointerType==='touch')firstBottomTouch={x:ptr.x,y:ptr.y};else bottomStroke(ptr,true);},true);
+ cv.addEventListener('pointermove',function(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pos(e);toolPreview(e);if(firstBottomTouch){bottomStroke(firstBottomTouch,true);firstBottomTouch=null;}bottomPending={x:ptr.x,y:ptr.y};dirty=true;},true);
+ function bottomEnd(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstBottomTouch&&e.type==='pointerup')bottomStroke(firstBottomTouch,true);firstBottomTouch=null;if(bottomPending){bottomStroke(bottomPending,false);bottomPending=null;}bottomActive=null;bottomLast=null;activeCursor.hidden=true;if(bottomChanged){bottomCommit();if(st.stage==='deco'&&dTool!=='erase'&&dTool!=='carve')markUsed();}else bottomHistory.pop();}
  ['pointerup','pointercancel','lostpointercapture'].forEach(function(name){cv.addEventListener(name,bottomEnd,true);});
  ['deco','glaze'].forEach(function(s){var b=document.createElement('button');b.id='wheelBottom-'+s;b.type='button';b.className='chip';b.textContent='밑바닥 꾸미기';b.setAttribute('aria-pressed','false');$('wheelView-'+s).querySelector('.chips').insertBefore(b,$('topUndo-'+s));b.onclick=function(){bottom=true;top=false;loadBottom();refresh();dirty=true;};});
 
  function handles(){if(bottom)return false;return st.stage==='deco'&&top||st.stage==='glaze'&&glazeBrush;}
- cv.addEventListener('pointerdown',function(e){if(!handles()||e.button>0)return;toolPreview(e);e.preventDefault();e.stopImmediatePropagation();if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}if(active!==null)return;loadTop();active=e.pointerId;pendingTop=null;changed=false;last=null;ptr.last=null;visited={};topBrushPaths=[];remember();topCutStart.x.clearRect(0,0,768,768);topCutStart.x.drawImage(topCarve.c,0,0);strokeBase.x.clearRect(0,0,768,768);strokeBase.x.drawImage(topLayer.c,0,0);strokeInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);pos(e);var p={x:ptr.x,y:ptr.y};if(top)paintTop(p,true);else paintSide(p,true);},true);
- cv.addEventListener('pointermove',function(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();toolPreview(e);pos(e);var p={x:ptr.x,y:ptr.y};if(top){pendingTop=p;dirty=true;}else paintSide(p,false);},true);
- function end(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(pendingTop){var pending=pendingTop;pendingTop=null;paintTop(pending,false);}active=null;activeCursor.hidden=true;last=null;ptr.last=null;if(st.stage==='glaze'&&changed&&Number($('glazeOpacity').value)>0)window.dispatchEvent(new CustomEvent('todak-glaze-painted'));if(top&&changed){commitOuterTop();commitTop();}else if(top){history.pop();}else {texVer++;dirty=cardDirty=true;}}
+ cv.addEventListener('pointerdown',function(e){if(!handles()||e.button>0)return;toolPreview(e);e.preventDefault();e.stopImmediatePropagation();if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}if(active!==null)return;loadTop();active=e.pointerId;pendingTop=null;changed=false;last=null;ptr.last=null;visited={};topBrushPaths=[];remember();topCutStart.x.clearRect(0,0,768,768);topCutStart.x.drawImage(topCarve.c,0,0);strokeBase.x.clearRect(0,0,768,768);strokeBase.x.drawImage(topLayer.c,0,0);strokeInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(e.pointerType==='touch')firstTopTouch=p;else paintTop(p,true);}else paintSide(p,true);},true);
+ cv.addEventListener('pointermove',function(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();toolPreview(e);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(firstTopTouch){paintTop(firstTopTouch,true);firstTopTouch=null;}pendingTop=p;dirty=true;}else paintSide(p,false);},true);
+ function end(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstTopTouch&&e.type==='pointerup')paintTop(firstTopTouch,true);firstTopTouch=null;if(pendingTop){var pending=pendingTop;pendingTop=null;paintTop(pending,false);}active=null;activeCursor.hidden=true;last=null;ptr.last=null;if(st.stage==='glaze'&&changed&&Number($('glazeOpacity').value)>0)window.dispatchEvent(new CustomEvent('todak-glaze-painted'));if(top&&changed){commitOuterTop();commitTop();}else if(top){history.pop();}else {texVer++;dirty=cardDirty=true;}}
  cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);cv.addEventListener('lostpointercapture',end,true);
  // Keep the kiln action on the actual door, outside the tool sheet.
  stageEl.appendChild($('openKiln'));
@@ -6027,7 +6047,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   showSavedPhoto();
   if(!viewer.open)viewer.showModal();
  },render:renderOrbit,turn:function(delta){yaw+=delta;orbitOrientation=orbitMultiply(orbitOrientation,[0,Math.sin(delta*.5),0,Math.cos(delta*.5)]);orbitQueue();window.dispatchEvent(new Event('todak-inspection-rotated'));},state:function(){return {yaw:yaw,pitch:pitch,zoom:zoom,orientation:orbitOrientation.slice()};}};
- window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;pendingTop=null;bottomActive=null;bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelGesture:function(commit){if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top)history.pop();if(bottomActive!==null)bottomHistory.pop();active=bottomActive=null;pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;},surface:function(){return topSurface(topLayout());}};
+ window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;pendingTop=null;bottomActive=null;bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelGesture:function(commit){var changedSurface=active!==null&&changed||bottomActive!==null&&bottomChanged;if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top)history.pop();if(bottomActive!==null)bottomHistory.pop();active=bottomActive=null;firstTopTouch=firstBottomTouch=pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;return changedSurface;},surface:function(){return topSurface(topLayout());}};
 })();
 
 
@@ -6849,16 +6869,95 @@ var stopOptionalTutorial;
 
 /* A continuously resizable mobile tool sheet. Desktop tools keep their layout. */
 (function(){
- var sheet=$('sheet'),head=sheet.querySelector('.sheetHead'),grab=document.createElement('div'),savedHeight=0,drag=null,frame=0;grab.id='sheetGrab';grab.tabIndex=0;grab.setAttribute('role','slider');grab.setAttribute('aria-label','도구창 높이 · 위아래로 끌어 조절');grab.setAttribute('aria-controls','sheetBody');grab.setAttribute('aria-orientation','vertical');sheet.prepend(grab);
- function mobile(){return uiUsesSheet()&&(!window.TodakReferenceLayout||st.stage==='done');}
- function minimum(){return head.getBoundingClientRect().height+(st.stage==='done'?grab.getBoundingClientRect().height:26);}
- function maximum(){var resultLimit=document.body.dataset.refForm==='tablet-portrait'?275:225;return st.stage==='done'?Math.max(minimum()+38,Math.min(resultLimit,innerHeight*.36)):Math.max(minimum()+40,innerHeight-(innerWidth<600&&innerHeight<=560?140:180));}
- function height(value){var h=Math.max(minimum(),Math.min(maximum(),value));sheet.style.setProperty('--mobile-sheet-height',Math.round(h)+'px');grab.setAttribute('aria-valuemin',Math.round(minimum()));grab.setAttribute('aria-valuemax',Math.round(maximum()));grab.setAttribute('aria-valuenow',Math.round(h));grab.setAttribute('aria-valuetext','화면의 '+Math.round(h/innerHeight*100)+'%');if(!frame)frame=requestAnimationFrame(function(){frame=0;layoutWorkspace();});return h;}
- var baseSetSheet=setSheet;setSheet=function(open){if(mobile()&&open)height(savedHeight||maximum());baseSetSheet(open);};
- function start(e){if(!mobile()||e.button>0||e.target.closest('button,input,select,a'))return;e.preventDefault();drag={id:e.pointerId,y:e.clientY,height:sheet.getBoundingClientRect().height,open:sheet.classList.contains('open'),moved:false};setSheet(true);height(drag.height);sheet.classList.add('sheetDragging');grab.setPointerCapture(e.pointerId);}
- function move(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();if(Math.abs(e.clientY-drag.y)>3)drag.moved=true;drag.value=height(drag.height+drag.y-e.clientY);}
- function end(e){if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;sheet.classList.remove('sheetDragging');if(!d.moved){setSheet(!d.open);return;}if((d.value||d.height)<minimum()+35)setSheet(false);else{savedHeight=d.value||d.height;height(savedHeight);}}
- grab.addEventListener('pointerdown',start);head.addEventListener('pointerdown',start);grab.addEventListener('pointermove',move);grab.addEventListener('pointerup',end);grab.addEventListener('pointercancel',end);grab.addEventListener('lostpointercapture',end);grab.addEventListener('keydown',function(e){if(!mobile()||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;e.preventDefault();if(e.key==='End'){setSheet(false);return;}var value=e.key==='Home'?maximum():(sheet.classList.contains('open')?sheet.getBoundingClientRect().height:minimum())+(e.key==='ArrowUp'?40:-40);if(value<minimum()+35)setSheet(false);else{savedHeight=height(value);setSheet(true);}});addEventListener('resize',function(){if(mobile()&&sheet.classList.contains('open'))height(savedHeight||maximum());});
+ var sheet=$('sheet'),body=$('sheetBody'),head=sheet.querySelector('.sheetHead'),grab=document.createElement('div');
+ var savedHeight=null,drag=null;
+ grab.id='sheetGrab';
+ grab.tabIndex=0;
+ grab.setAttribute('role','slider');
+ grab.setAttribute('aria-label','작품 정보 높이');
+ grab.setAttribute('aria-controls','sheetBody');
+ grab.setAttribute('aria-orientation','vertical');
+ sheet.prepend(grab);
+ function enabled(){return st.stage==='done'&&uiUsesSheet();}
+ function updateTop(){
+  var top=8;
+  document.querySelectorAll('.ui-header,.ref-toolbar,#ui-work-views').forEach(function(toolbar){
+   if(toolbar.getClientRects().length)top=Math.max(top,toolbar.getBoundingClientRect().bottom+8);
+  });
+  sheet.style.setProperty('--result-sheet-top',Math.ceil(top)+'px');
+  return top;
+ }
+ function bounds(){
+  var top=updateTop();
+  var style=getComputedStyle(sheet);
+  var chrome=Math.ceil(head.offsetHeight+grab.offsetHeight+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom));
+  var max=Math.max(chrome,Math.min(chrome+body.scrollHeight,Math.floor(innerHeight-top)));
+  return {min:chrome,max:max};
+ }
+ function announce(value,range){
+  grab.setAttribute('aria-valuemin',range.min);
+  grab.setAttribute('aria-valuemax',range.max);
+  grab.setAttribute('aria-valuenow',Math.round(clamp(value,range.min,range.max)));
+ }
+ function resizeTo(value,range){
+  savedHeight=Math.round(clamp(value,range.min,range.max));
+  sheet.style.setProperty('--result-sheet-height',savedHeight+'px');
+  announce(savedHeight,range);
+ }
+ var baseSetSheet=setSheet;
+ setSheet=function(open){
+  if(enabled()){
+   if(open&&!sheet.classList.contains('open')){savedHeight=null;sheet.style.removeProperty('--result-sheet-height');}
+   updateTop();
+  }
+  baseSetSheet(open);
+  if(enabled()&&open)announce(sheet.offsetHeight,bounds());
+ };
+ function start(e){
+  if(!enabled()||drag||e.button>0||e.target.closest('button,input,select,a'))return;
+  e.preventDefault();
+  drag={id:e.pointerId,y:e.clientY,height:sheet.offsetHeight,range:null};
+  grab.setPointerCapture(e.pointerId);
+ }
+ function move(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var delta=drag.y-e.clientY;
+  if(!drag.range){
+   if(Math.abs(delta)<4)return;
+   sheet.classList.add('sheetDragging');
+   if(!sheet.classList.contains('open'))setSheet(true);
+   drag.range=bounds();
+  }
+  resizeTo(drag.height+delta,drag.range);
+ }
+ function end(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.type==='pointerup')move(e);
+  var moved=!!drag.range;
+  drag=null;
+  sheet.classList.remove('sheetDragging');
+  if(moved)layoutWorkspace();
+  else if(e.type==='pointerup')setSheet(!sheet.classList.contains('open'));
+ }
+ grab.addEventListener('pointerdown',start);
+ head.addEventListener('pointerdown',start);
+ grab.addEventListener('pointermove',move);
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(type){grab.addEventListener(type,end);});
+ grab.addEventListener('keydown',function(e){
+  if(!enabled()||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  var current=sheet.offsetHeight;
+  if(!sheet.classList.contains('open'))setSheet(true);
+  var range=bounds();
+  resizeTo(e.key==='Home'?range.min:e.key==='End'?range.max:current+(e.key==='ArrowUp'?24:-24),range);
+  layoutWorkspace();
+ });
+ addEventListener('resize',function(){
+  if(!enabled()||!sheet.classList.contains('open')||drag)return;
+  var range=bounds();
+  if(savedHeight!==null)resizeTo(savedHeight,range);
+  else announce(sheet.offsetHeight,range);
+ });
 })();
 
 function uiUsesSheet(){return window.TodakReferenceLayout?.stackedWorkspace()??(innerWidth<960&&!(innerWidth>=600&&innerHeight<=560));}
@@ -7120,9 +7219,9 @@ function uiUsesSheet(){return window.TodakReferenceLayout?.stackedWorkspace()??(
   if(!touchNavigation){
    $('activeToolCursor').hidden=true;
    touchNavigation=true;var gesture=historyGesture,snapshot=gesture&&gesture.initial,hasStroke=touchTravel>6||(st.stage==='throw'&&tool==='trim'&&ptr.changed);if(historyTimer!==null)clearInterval(historyTimer);historyTimer=null;
-   window.TodakWheel?.cancelGesture(hasStroke);
+   var changedSurface=window.TodakWheel?.cancelGesture(hasStroke);
    if(hasStroke){endDrag();endHistoryGesture();}
-   else{if(gesture){undo=undo.filter(function(frame){return gesture.records.indexOf(frame)<0;});redo=gesture.previousRedo;}pending=null;historyGesture=null;historyPointers.clear();if(snapshot)restore(snapshot);}
+   else{if(gesture){undo=undo.filter(function(frame){return gesture.records.indexOf(frame)<0;});redo=gesture.previousRedo;}pending=null;historyGesture=null;historyPointers.clear();if(snapshot&&(!overheadEditing()||changedSurface))restore(snapshot);}
    sculptTouchId=null;ptr.waitingForClay=false;ptr.down=ptr.paint=ptr.rotating=ptr.dipping=false;pts={};pinch=null;historyUI();
   }
   touchPinch=touchPair();touchPinch.z=Z;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -8361,7 +8460,7 @@ if(hot&&hot.ready){hot.ready(start);}else{start((hot&&hot.data)||{});}
 <script src="migration/transfer-core.js?v=fb1718e4f591"></script>
 <script src="migration/domain-transfer.js?v=2c957daad9b7"></script>
 <script src="renewal.js?v=049c79bc75dd"></script>
-<script src="reference-layout.js?v=05355fbb3d37"></script>
+<script src="reference-layout.js?v=655780a0bf5d"></script>
 <dialog id="privacyNotice" aria-labelledby="privacyNoticeTitle">
   <header>
     <h2 id="privacyNoticeTitle" data-keep>개인정보 안내</h2>
