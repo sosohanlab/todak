@@ -119,10 +119,17 @@ var size=low?512:1024,c=canvas(size,size),g=c.getContext('2d'),base=d.color;
 var studioRoughnessCanvas=null;
 function studioRoughness(){if(studioRoughnessCanvas)return studioRoughnessCanvas;var c=studioRoughnessCanvas=canvas(128,128),x=c.getContext('2d'),p=x.createImageData(128,128);for(var y=0;y<128;y++)for(var i=0;i<128;i++){var at=(y*128+i)*4,v=246+(noise(i,y)-.5)*8;p.data[at]=p.data[at+1]=p.data[at+2]=v;p.data[at+3]=255;}x.putImageData(p,0,0);return c;}
 function buildMaterials(d){
-  textures=[];materials=[];var fullDip=d.dipDepth>=1,angled=!fullDip&&!!d.dipDepth&&(Math.abs(Number(d.dipAngle)||0)>.0001||d.dipFrom==='bottom');var maps=glazeMaps(d),surface=maps.surface,color=maps.color;if(d.overlay){color=canvas(maps.color.width,maps.color.height);var colorContext=color.getContext('2d');colorContext.drawImage(maps.color,0,0);colorContext.drawImage(d.overlay,0,0,color.width,color.height);}var map=tex(color,true),micro=tex(maps.bump,false),gloss=d.finish==='gloss';
+  textures=[];materials=[];var fullDip=d.dipDepth>=1,angled=!fullDip&&!!d.dipDepth&&(Math.abs(Number(d.dipAngle)||0)>.0001||d.dipFrom==='bottom');var maps=glazeMaps(d),surface=maps.surface,color=maps.color;if(d.overlay){color=canvas(maps.color.width,maps.color.height);var colorContext=color.getContext('2d');colorContext.drawImage(maps.color,0,0);colorContext.drawImage(d.overlay,0,0,color.width,color.height);}var map=tex(color,true),micro=tex(maps.bump,false),gloss=d.finish==='gloss',satin=d.finish==='satin';
   // Satin matte has a broad reflection from the fired glaze and a fine clay texture.
   var outer=new T.MeshPhysicalMaterial({map:map,metalness:0,roughness:gloss?.19:.55,roughnessMap:tex(studioRoughness(),false),clearcoat:gloss?.88:.14,clearcoatRoughness:gloss?.07:.34,ior:1.47,bumpMap:micro,bumpScale:gloss?.002:.0045,envMap:glossEnvironment.texture,envMapIntensity:gloss?1.02:.53});
   if(surface){outer.bumpScale=gloss?.010:.006;outer.roughness=gloss?.20:.63;}
+  if(satin){
+    outer.roughness=surface?.39:.37;
+    outer.clearcoat=.49;
+    outer.clearcoatRoughness=.19;
+    outer.bumpScale=surface?.008:.0032;
+    outer.envMapIntensity=.77;
+  }
   var inside=outer.clone(),innerCanvas=canvas(64,256),ix=innerCanvas.getContext('2d');
   // Occlusion increases below the opening, including the inside floor.
   for(var iy=0;iy<256;iy++){
@@ -150,6 +157,11 @@ function buildMaterials(d){
   inside.map=tex(innerCanvas,true);inside.clearcoatRoughness=gloss?.067:.38;
   inside.roughness=surface?(gloss?.22:.67):(gloss?.18:.60);
   if(gloss)inside.envMapIntensity=1.09;
+  if(satin){
+    inside.roughness=surface?.43:.39;
+    inside.clearcoatRoughness=.22;
+    inside.envMapIntensity=.81;
+  }
 
   if(d.topCarve){var cutCanvas=canvas(512,512),cutContext=cutCanvas.getContext('2d'),cutMask=canvas(512,512);cutMask.getContext('2d').drawImage(d.topCarve,0,0,512,512);var pixels=cutMask.getContext('2d').getImageData(0,0,512,512),heights=cutContext.createImageData(512,512);for(var i=0;i<pixels.data.length;i+=4){var h=128+(pixels.data[i]>127?1:-1)*pixels.data[i+3]/255*80;heights.data[i]=heights.data[i+1]=heights.data[i+2]=h;heights.data[i+3]=255;}cutMask.getContext('2d').putImageData(heights,0,0);cutContext.filter='blur(1.5px)';cutContext.drawImage(cutMask,0,0);inside.bumpMap=tex(cutCanvas,false);inside.bumpScale=.065;}
   if(angled){
