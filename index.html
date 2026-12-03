@@ -212,7 +212,7 @@ let initialSharedChallenge=takeSharedChallenge();
     '오른쪽 안쪽 벽을 문질러 보세요':'Rub the inner wall on the right', '안쪽 표면을 매끈하게 다듬어요.':'This smooths the inside surface.',
     '작품 위에 선을 그려 보세요':'Draw a line on your piece', '원하는 무늬를 자유롭게 그려요.':'Draw any pattern you like.',
     '작품 위에 띠를 그려 보세요':'Draw a band around the piece', '같은 높이로 한 바퀴 이어져요.':'The band goes all the way around at the same height.',
-    '도자기를 눌러 도장을 찍어 보세요':'Tap the pottery to stamp it', '고른 모양이 작품에 찍혀요.':'The design you chose appears on the clay.',
+    '누른 채 도장 위치를 잡아 보세요':'Press and drag to position the stamp', '원하는 위치에서 떼면 그 자리에 찍혀요.':'Release to stamp the design in that spot.',
     '작품 위에 무늬를 새겨 보세요':'Carve a pattern into your piece', '문지른 자리에 홈이 생겨요.':'A groove follows the tool.',
     '도자기에 선을 그려 보세요':'Draw a line on the clay', '흙 위로 솟은 무늬가 생겨요.':'This raises a pattern above the surface.',
     '작품 위를 끌어 띠를 새겨 보세요':'Drag to carve a band', '둘레를 따라 홈이 이어져요.':'The groove runs around the piece.',
@@ -267,21 +267,26 @@ let initialSharedChallenge=takeSharedChallenge();
     "붓 · 굵기를 조절해요": "Adjust the brush width", "붓 아래에서 색과 불투명도도 고를 수 있어요. 먼저 굵기 슬라이더를 움직여 보세요.": "Move the width slider. You can choose brush color and opacity here too.",
     "붓 · 작품 위에 선을 그려요": "Draw a line on your piece", "누른 채 끌어 자유롭게 그려 보세요. 한 바퀴 띠를 고르면 같은 높이로 둘레를 따라 이어져요.": "Drag to draw freely, or use the band option to draw all the way around at the same height.",
     "도장 · 찍을 모양을 골라요": "Choose a stamp", "꽃·잎·별 등 원하는 모양을 눌러 보세요. 크기와 색도 아래에서 바꿀 수 있어요.": "Select a flower, leaf, star, or another stamp. You can also change its size and color.",
-    "도장 · 작품을 눌러 찍어요": "Stamp the piece", "선택한 도장 모양을 표시된 곳에 찍어 보세요.": "Tap the highlighted spot to apply your selected stamp.",
+    '누른 채 옮겨요. 손을 떼면 그 자리에 찍혀요.':'Drag the stamp while pressing, then release to place it.',
+    '위에서 입구와 안쪽을 보고, 두 손가락으로 확대해요.':'Look inside from above and pinch to zoom.',
+    '밑바닥도 두 손가락으로 확대해 꾸밀 수 있어요.':'Pinch to zoom in and decorate the underside.',
+    '사진으로 돌아와요. 작품 정보는 위쪽 손잡이를 끌어 높이를 조절해요.':'Return to the photo. Drag the handle to resize the details panel.',
+    '같은 스위치를 다시 눌러 사진으로 돌아와요. 카드로 저장을 눌러 작품을 이미지로 남길 수 있어요.':'Switch back to the photo. Select Save as card to keep an image of your piece.',
+    "도장 · 위치를 잡고 떼면 찍혀요": "Stamp the piece", "누른 채 도장 미리보기를 옮겨요. 원하는 자리에 오면 손을 떼 보세요.": "Press and drag the stamp preview. Release it where you want the mark.",
     "조각칼 · 음각으로 홈을 새겨요": "Carve a groove", "음각·파내기를 고른 뒤 작품 위를 끌어요. 들어간 홈이 생겨요.": "Select Carve inward and drag across the clay to make a groove.",
     "조각칼 · 양각으로 무늬를 올려요": "Raise a pattern", "양각·돋우기를 고른 뒤 작품 위를 끌어요. 솟은 무늬가 생겨요.": "Select Raise the pattern and drag across the clay to make a raised design.",
     "지우개 · 그린 무늬를 지워요": "Erase a design", "방금 꾸민 곳을 문질러 보세요. 굵기를 키우면 넓게 지울 수 있어요.": "Rub the decorated area. Increase the width to erase more at once.",
     "오른쪽 돌리기 버튼을 눌러요": "Rotate the piece to the right", "화면 위 오른쪽의 강조된 회전 버튼을 누르면 작품이 돌아가요. 뒷면도 보고 꾸밀 수 있어요.": "Use the highlighted arrow to see and decorate the back.",
-    "위에서 보고 꾸밀 수도 있어요": "Decorate from the top", "위를 누르면 입구와 안쪽을 내려다봐요. 윗면에서도 붓·도장·조각칼을 쓸 수 있어요.": "Select Top to see the opening and interior. You can also paint, stamp, or carve from here.",
-    "밑바닥도 꾸밀 수 있어요": "Decorate the bottom", "밑바닥을 눌러 보세요. 이름이나 표시를 넣을 때도 사용할 수 있어요.": "Select Bottom to add a name or mark beneath your piece.",
+    "위에서 보고 꾸밀 수도 있어요": "Decorate from the top", "위를 누르면 입구와 안쪽이 보여요. 두 손가락을 벌리거나 마우스 휠을 굴려 확대할 수 있어요.": "Select Top to look inside. Pinch or use the mouse wheel to zoom in.",
+    "밑바닥도 꾸밀 수 있어요": "Decorate the bottom", "밑바닥을 눌러 작품 아래쪽을 봐요. 두 손가락이나 마우스 휠로 확대해 꾸밀 수 있어요.": "Choose Bottom to see the underside. Pinch or use the mouse wheel to zoom in and decorate.",
     "옆면으로 돌아와요": "Return to the side view", "옆면을 누르면 원래 시점으로 돌아와요. 실수하면 되돌리기·다시하기를 사용해요.": "Select Side. Use Undo or Redo to revisit an edit.",
     "바탕 유약 · 전체 색을 골라요": "Choose a base glaze", "바탕색 칠하기를 고른 뒤 색을 누르면 작품 전체에 입혀져요. 원하는 색을 직접 고를 수도 있어요.": "Select Base glaze and choose a color for the whole piece, or pick a custom color.",
-    "유광·무광을 골라 보세요": "Choose glossy or matte", "유광은 빛이 반사되고, 무광은 부드럽게 퍼져요. 원하는 느낌을 눌러 보세요.": "Glossy glaze reflects light. Matte glaze softens the reflection. Choose the look you prefer.",
+    "유광·반광·무광을 골라 보세요": "Choose gloss, satin or matte", "유광은 선명하게 반짝이고, 반광은 은은하게 반짝여요. 무광은 반사가 가장 부드러워요.": "Gloss is shiny, satin has a gentle sheen, and matte has the softest reflection.",
     "담그기 · 다른 색을 덧입혀요": "Dip the piece in a second color", "담그기를 켜고 위에서·아래에서 중 방향을 골라요. 깊이와 기울기로 색이 입혀질 범위를 바꿀 수 있어요.": "Turn on Dip glaze and choose a direction. Set the depth and angle to control coverage.",
     "담그기 · 덧입힐 색을 골라요": "Choose a dip color", "고른 방향에서 담근 부분에 덧입힐 색이에요. 직접 색을 고를 수도 있어요.": "This color coats the dipped area. You can also choose a custom color.",
     "담그기 · 깊이로 범위를 바꿔요": "Adjust the dip depth", "슬라이더를 움직여 색이 어디까지 입혀지는지 확인해 보세요.": "Move the slider to see how much of the piece the second color covers.",
     "담그기 · 기울기도 바꿀 수 있어요": "Adjust the dip angle", "기울기 슬라이더를 움직여 경계선을 비스듬하게 만들어 보세요. 0°에서는 수평이에요.": "Move the angle slider to tilt the boundary. At 0° it is level.",
-    "표면 무늬 · 없음·점박이·잔금": "Choose a surface effect", "점박이는 작은 점, 잔금은 유약의 가는 균열을 표현해요. 하나를 골라 보세요.": "Speckles add small dots. Crackle shows fine lines in the glaze.",
+    "표면 무늬 · 없음·점박이·잔금": "Choose a surface effect", "점박이는 작은 점, 잔금은 가는 균열 무늬예요. 구운 뒤 완성 사진과 360° 감상에서 볼 수 있어요.": "Speckles are tiny dots and crackle is a fine network of lines. Both appear in the finished photo and 360° view.",
     "붓 유약 · 부분에 칠할 색을 골라요": "Choose a brush glaze color", "붓으로 유약 칠하기를 고르고 색을 골라요. 전체 색 위에 직접 칠한 부분만 더해져요.": "Select Brush glaze and choose a color. The glaze goes only where you paint.",
     "붓 유약 · 불투명도를 조절해요": "Adjust glaze opacity", "낮출수록 바탕이 비쳐요. 0%에서는 칠해지지 않으니 조금 올려 두세요.": "Lower opacity lets more of the base show. Set it above 0% to apply glaze.",
     "붓 유약 · 붓 굵기를 조절해요": "Adjust the glaze brush width", "가늘게 선을 그리거나 넓게 칠할 수 있어요. 슬라이더를 움직여 보세요.": "Move the slider to draw a fine line or cover a wider area.",
@@ -290,7 +295,7 @@ let initialSharedChallenge=takeSharedChallenge();
     "완성 사진 · 작품을 옮겨요": "Move the piece in the photo", "작품을 누른 채 끌어 크기를 유지하면서 위치를 바꿔요.": "Drag the piece to reposition it while keeping its size.",
     "완성 사진 · 배경을 골라요": "Choose a photo background", "배경 카드 하나를 누르면 완성 사진에 바로 적용돼요.": "Select a background card to apply it to the photo.",
     "360° 감상 · 작품을 돌려 봐요": "Rotate the piece in 360° view", "360° 감상을 켜고 작품을 끌어 보세요. 위·아래·뒤쪽까지 돌려 볼 수 있어요.": "Switch to 360° and drag to see above, below, or behind the piece.",
-    "완성 사진으로 돌아와요": "Return to the photo", "같은 스위치를 다시 눌러 사진으로 돌아와요. 여기서 카드로 저장를 열 수 있어요.": "Use the same toggle to switch back to the photo. You can save a card from there."
+    "완성 사진으로 돌아와요": "Return to the photo", "같은 스위치를 다시 눌러 사진으로 돌아와요. 카드로 저장을 눌러 작품을 이미지로 남길 수 있어요.": "Use the same toggle to switch back to the photo. You can save a card from there."
   });
   Object.assign(D,{
     '의견을 보내주셔서 고마워요. 더 나은 토닥을 만드는 데 참고할게요.':'Thanks for your feedback. It helps us improve Todak.',
@@ -5837,14 +5842,69 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   return bottomBase.c;
  }
  function drawBottom(){if(bottomPending){var p=bottomPending;bottomPending=null;bottomStroke(p,false);}var l=bottomLayout(),foot=l.r*l.fraction;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,HC);drawScene();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(bottomImage(),l.x-l.r,l.y-l.r,l.r*2,l.r*2);ctx.save();ctx.beginPath();ctx.arc(l.x,l.y,foot,0,TWO);ctx.clip();ctx.globalAlpha=pigmentOpacity();ctx.drawImage(bottomPaint.c,l.x-foot,l.y-foot,foot*2,foot*2);ctx.restore();}
- cv.addEventListener('pointerdown',function(e){if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;e.preventDefault();e.stopImmediatePropagation();if(st.stage==='done')return;if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}if(bottomActive!==null)return;pos(e);if(!bottomHit(ptr))return;loadBottom();bottomActive=e.pointerId;bottomChanged=false;bottomPending=null;bottomLast=null;bottomPaths=[];bottomRemember();bottomStart.x.clearRect(0,0,768,768);bottomStart.x.drawImage(bottomPaint.c,0,0);bottomCutStart.x.clearRect(0,0,768,768);bottomCutStart.x.drawImage(bottomCarve.c,0,0);bottomInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);toolPreview(e);if(e.pointerType==='touch')firstBottomTouch={x:ptr.x,y:ptr.y};else bottomStroke(ptr,true);},true);
+ function beginBottomStroke(){loadBottom();bottomChanged=false;bottomPending=null;bottomLast=null;bottomPaths=[];bottomRemember();bottomStart.x.clearRect(0,0,768,768);bottomStart.x.drawImage(bottomPaint.c,0,0);bottomCutStart.x.clearRect(0,0,768,768);bottomCutStart.x.drawImage(bottomCarve.c,0,0);bottomInk.x.clearRect(0,0,768,768);}
+ function beginTopStroke(){loadTop();pendingTop=null;changed=false;last=null;ptr.last=null;visited={};topBrushPaths=[];remember();topCutStart.x.clearRect(0,0,768,768);topCutStart.x.drawImage(topCarve.c,0,0);strokeBase.x.clearRect(0,0,768,768);strokeBase.x.drawImage(topLayer.c,0,0);strokeInk.x.clearRect(0,0,768,768);}
+ var stampPlacement=null;
+ function stampSurface(){return bottom?'bottom':top?'top':'side';}
+ function stampPoint(e){
+  var box=cv.getBoundingClientRect();
+  var lift=e.pointerType==='touch'?28:0;
+  return {x:(e.clientX-box.left)*W/box.width,y:(e.clientY-box.top-lift)*HC/box.height};
+ }
+ function cancelStamp(){
+  if(!stampPlacement)return false;
+  stampPlacement=null;
+  window.TodakToolSizePreview?.clear();
+  return true;
+ }
+ // Dragging a stamp moves its outline only. Brush, undo and saved work layers
+ // see a single completed mark, and a lost or cancelled pointer leaves no mark.
+ cv.addEventListener('pointerdown',function(e){
+  if(st.stage!=='deco'||dTool!=='stamp'||e.button!==0||!e.isPrimary)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  stampPlacement={pointer:e.pointerId,surface:stampSurface()};
+  cv.setPointerCapture(e.pointerId);
+  hideHint();
+  window.TodakToolSizePreview?.trackStamp(stampPoint(e));
+ },true);
+ cv.addEventListener('pointermove',function(e){
+  if(stampPlacement?.pointer!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  window.TodakToolSizePreview?.trackStamp(stampPoint(e));
+ },true);
+ function finishStamp(e){
+  if(stampPlacement?.pointer!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var surface=stampPlacement.surface;
+  cancelStamp();
+  if(e.type!=='pointerup'||st.stage!=='deco'||dTool!=='stamp'||dOpacity<=0||surface!==stampSurface())return;
+  var point=stampPoint(e),before=texVer;
+  if(surface==='bottom'){
+   if(!bottomHit(point))return;
+   beginBottomStroke();
+   bottomStroke(point,true);
+   if(bottomChanged){bottomCommit();markUsed();}
+  }else if(surface==='top'){
+   if(!inTop(point))return;
+   beginTopStroke();
+   paintTop(point,true);
+   if(changed){commitOuterTop();commitTop();markUsed();}
+  }else{
+   var hit=hitSurface(point.x,point.y);
+   if(!hit)return;
+   decoPush("p");applyDeco(hit,true);ptr.last=null;
+  }
+  if(texVer!==before)window.dispatchEvent(new Event('todak-stamp-placed'));
+ }
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(type){cv.addEventListener(type,finishStamp,true);});
+ cv.addEventListener('pointerdown',function(e){if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;e.preventDefault();e.stopImmediatePropagation();if(st.stage==='done')return;if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}if(bottomActive!==null)return;pos(e);if(!bottomHit(ptr))return;bottomActive=e.pointerId;beginBottomStroke();cv.setPointerCapture(e.pointerId);toolPreview(e);if(e.pointerType==='touch')firstBottomTouch={x:ptr.x,y:ptr.y};else bottomStroke(ptr,true);},true);
  cv.addEventListener('pointermove',function(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pos(e);toolPreview(e);if(firstBottomTouch){bottomStroke(firstBottomTouch,true);firstBottomTouch=null;}bottomPending={x:ptr.x,y:ptr.y};dirty=true;},true);
  function bottomEnd(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstBottomTouch&&e.type==='pointerup')bottomStroke(firstBottomTouch,true);firstBottomTouch=null;if(bottomPending){bottomStroke(bottomPending,false);bottomPending=null;}bottomActive=null;bottomLast=null;activeCursor.hidden=true;if(bottomChanged){bottomCommit();if(st.stage==='deco'&&dTool!=='erase'&&dTool!=='carve')markUsed();}else bottomHistory.pop();}
  ['pointerup','pointercancel','lostpointercapture'].forEach(function(name){cv.addEventListener(name,bottomEnd,true);});
  ['deco','glaze'].forEach(function(s){var b=document.createElement('button');b.id='wheelBottom-'+s;b.type='button';b.className='chip';b.textContent='밑바닥 꾸미기';b.setAttribute('aria-pressed','false');$('wheelView-'+s).querySelector('.chips').insertBefore(b,$('topUndo-'+s));b.onclick=function(){bottom=true;top=false;loadBottom();refresh();dirty=true;};});
 
  function handles(){if(bottom)return false;return st.stage==='deco'&&top||st.stage==='glaze'&&glazeBrush;}
- cv.addEventListener('pointerdown',function(e){if(!handles()||e.button>0)return;toolPreview(e);e.preventDefault();e.stopImmediatePropagation();if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}if(active!==null)return;loadTop();active=e.pointerId;pendingTop=null;changed=false;last=null;ptr.last=null;visited={};topBrushPaths=[];remember();topCutStart.x.clearRect(0,0,768,768);topCutStart.x.drawImage(topCarve.c,0,0);strokeBase.x.clearRect(0,0,768,768);strokeBase.x.drawImage(topLayer.c,0,0);strokeInk.x.clearRect(0,0,768,768);cv.setPointerCapture(e.pointerId);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(e.pointerType==='touch')firstTopTouch=p;else paintTop(p,true);}else paintSide(p,true);},true);
+ cv.addEventListener('pointerdown',function(e){if(!handles()||e.button>0)return;toolPreview(e);e.preventDefault();e.stopImmediatePropagation();if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}if(active!==null)return;active=e.pointerId;beginTopStroke();cv.setPointerCapture(e.pointerId);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(e.pointerType==='touch')firstTopTouch=p;else paintTop(p,true);}else paintSide(p,true);},true);
  cv.addEventListener('pointermove',function(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();toolPreview(e);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(firstTopTouch){paintTop(firstTopTouch,true);firstTopTouch=null;}pendingTop=p;dirty=true;}else paintSide(p,false);},true);
  function end(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstTopTouch&&e.type==='pointerup')paintTop(firstTopTouch,true);firstTopTouch=null;if(pendingTop){var pending=pendingTop;pendingTop=null;paintTop(pending,false);}active=null;activeCursor.hidden=true;last=null;ptr.last=null;if(st.stage==='glaze'&&changed&&Number($('glazeOpacity').value)>0)window.dispatchEvent(new CustomEvent('todak-glaze-painted'));if(top&&changed){commitOuterTop();commitTop();}else if(top){history.pop();}else {texVer++;dirty=cardDirty=true;}}
  cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);cv.addEventListener('lostpointercapture',end,true);
@@ -6059,7 +6119,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   showSavedPhoto();
   if(!viewer.open)viewer.showModal();
  },render:renderOrbit,turn:function(delta){yaw+=delta;orbitOrientation=orbitMultiply(orbitOrientation,[0,Math.sin(delta*.5),0,Math.cos(delta*.5)]);orbitQueue();window.dispatchEvent(new Event('todak-inspection-rotated'));},state:function(){return {yaw:yaw,pitch:pitch,zoom:zoom,orientation:orbitOrientation.slice()};}};
- window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;pendingTop=null;bottomActive=null;bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelGesture:function(commit){var changedSurface=active!==null&&changed||bottomActive!==null&&bottomChanged;if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top)history.pop();if(bottomActive!==null)bottomHistory.pop();active=bottomActive=null;firstTopTouch=firstBottomTouch=pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;return changedSurface;},surface:function(){return topSurface(topLayout());}};
+ window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;pendingTop=null;bottomActive=null;bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelStamp:cancelStamp,cancelGesture:function(commit){var changedSurface=active!==null&&changed||bottomActive!==null&&bottomChanged;if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top)history.pop();if(bottomActive!==null)bottomHistory.pop();active=bottomActive=null;firstTopTouch=firstBottomTouch=pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;return changedSurface;},surface:function(){return topSurface(topLayout());}};
 })();
 
 
@@ -6081,14 +6141,14 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   {id:'brush',stage:'deco',title:'5. 붓으로 그려 보기',target:'[data-d="brush"]',text:'화면의 도구 선택에서 붓을 고르고 작품 위에 선을 그려 보세요. 색상, 붓 크기, 불투명도를 바꿀 수 있어요. 불투명도를 낮추면 색이 옅게 쌓여요.'},
   {id:'brushRing',stage:'deco',title:'붓으로 한 바퀴 띠 그리기',target:'[data-d="brush"]',text:'붓에서 한 바퀴 띠를 선택하고 도자기 위를 그려 보세요. 같은 높이에 둘러지는 띠 무늬를 만들어요.'},
   {id:'stampChoice',stage:'deco',title:'도장과 모양 고르기',target:'[data-d="stamp"]',text:'화면의 도구 선택에서 도장을 선택한 뒤 아래 도장 모양에서 꽃·잎 등 원하는 모양을 직접 골라 주세요.'},
-  {id:'stamp',stage:'deco',title:'6. 도장 찍기',target:'[data-d="stamp"]',text:'고른 모양으로 도자기에 한 번 찍어 보세요. 크기와 색상도 바꿀 수 있어요.'},
+  {id:'stamp',stage:'deco',title:'6. 도장 찍기',target:'[data-d="stamp"]',text:'누른 채 원하는 위치로 옮긴 뒤 손을 떼면 찍혀요. 크기와 색상도 바꿀 수 있어요.'},
   {id:'carve',stage:'deco',title:'음각으로 홈 파기',target:'[data-d="carve"]',text:'화면의 도구 선택에서 조각칼을 고르고 작품 위를 문질러 무늬를 새겨 보세요. 지우개와 되돌리기로 장식을 수정할 수 있어요.'},
   {id:'raised',stage:'deco',title:'양각으로 돋운 무늬 만들기',target:'[data-d="carve"]',text:'무늬의 높이에서 양각 · 돋우기를 고르고 도자기에 선을 그려 보세요. 음각은 안으로 파인 홈, 양각은 흙 위로 솟은 선이에요. 밝은 윗면과 아래 그림자로 높이를 확인하세요.'},
   {id:'carveRing',stage:'deco',title:'조각칼로 한 바퀴 띠 새기기',target:'[data-d="carve"]',text:'조각칼에서 한 바퀴 띠를 선택하고 도자기 위를 문질러 보세요. 둘레를 따라 홈이 이어져요.'},
   {id:'rotate',stage:'deco',title:'8. 반대쪽도 보기',target:'#rotR',text:'상단 보기 전환 옆의 좌우 화살표를 눌러 도자기를 돌려 보세요. 반대편에도 꾸밀 수 있어요. 휠이나 두 손가락으로 확대할 수 있고, 소리 버튼에서 작업음을 켤 수 있어요.'},
   {id:'glazeBase',stage:'glaze',title:'바탕붓 고르기',target:'#rackGlazeBase',text:'도구통에서 납작한 바탕붓을 선택하세요. 바탕붓을 고르면 전체 바탕 색과 표면 설정이 나타나요.'},
   {id:'color',stage:'glaze',title:'9. 유약 색 고르기',target:'#swatches',text:'유약 색을 하나 골라 보세요. 원하는 색이 없으면 색상 선택기나 색상 코드를 사용해 직접 고를 수 있어요.'},
-  {id:'finish',stage:'glaze',title:'10. 유광과 무광 고르기',target:'#finish',text:'반짝이게 또는 보송하게를 직접 골라 보세요. 굽기 전에는 물레 위에서, 완성 후에는 완성 사진에서 확인해요.'},
+  {id:'finish',stage:'glaze',title:'10. 유광·반광·무광 고르기',target:'#finish',text:'유광, 반광, 무광 중 원하는 느낌을 골라 보세요. 굽기 전에는 물레 위에서, 완성 후에는 완성 사진에서 확인해요.'},
   {id:'glazeBrush',stage:'glaze',title:'도구통에서 유약 붓 고르기',target:'#rackGlazeBrush',text:'화면의 도구 선택에서 붓칠을 눌러 보세요. 도구를 고른 뒤 옆면이나 위에서 꾸미기에서 원하는 부분에 유약을 칠할 수 있어요.'},
   {id:'glazeOpacity',stage:'glaze',title:'유약 투명도 조절하기',target:'#glazeOpacity',text:'유약 불투명도를 움직여 보세요. 낮추면 바탕이 비치고, 높이면 진하게 칠해져요. 붓 유약 색과 굵기도 고를 수 있어요.'},
   {id:'glazePaint',stage:'glaze',title:'직접 유약 칠해보기',target:'#cv',text:'도자기 위에 원하는 선이나 무늬를 직접 칠해 보세요. 옆면과 위에서 꾸미기 모두 사용할 수 있어요. 붓질한 뒤 손을 떼면 담그기 안내로 이어져요. 불투명도가 0%라면 조금 올려 주세요.'},
@@ -6158,7 +6218,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   var rect=target.getBoundingClientRect(),x=rect.left+rect.width*.5,y=rect.top+rect.height*.5,kind='tap';
   if(target===cv){var t=.55,radius=['inside','smoothInner'].includes(current().id)?innerAt(t):rAt(t),px=CX+radius*SV,py=BASE-st.height*t*SV;if(['brush','brushRing','stamp','carve','raised','carveRing'].includes(current().id))px=CX+rAt(t)*SV*.12;
     if(current().id==='load'&&typeof pieceView==='function'){var pv=pieceView();px=CX+pv.x;py=BASE+pv.y-st.height*SV*pv.s*.5;}
-    x=rect.left+px*rect.width/Math.max(1,W);y=rect.top+py*rect.height/Math.max(1,HC);kind=['stamp','load'].includes(current().id)?'tap':['smooth','smoothInner'].includes(current().id)?'rub':['brush','glazePaint'].includes(current().id)?'circle':current().id==='shape'?'shape':'drag';
+    x=rect.left+px*rect.width/Math.max(1,W);y=rect.top+py*rect.height/Math.max(1,HC);kind=current().id==='load'?'tap':['smooth','smoothInner'].includes(current().id)?'rub':['brush','glazePaint'].includes(current().id)?'circle':current().id==='shape'?'shape':'drag';
   }
   hand.hidden=false;hand.dataset.motion=kind;hand.style.left=Math.max(8,Math.min(viewportW-48,x-8))+'px';hand.style.top=Math.max(8,Math.min(viewportH-58,y-8))+'px';
  }
@@ -6284,7 +6344,7 @@ var tutorialGuidance;
   rotate:['반대쪽으로 돌렸어요','다른 면도 꾸며 보세요. 준비되면 유약 바르기를 눌러요.'],
   glazeBase:['바탕 유약 도구를 선택했어요','다음 안내에서 작품 전체에 입힐 색을 골라요.'],
   color:['바탕 유약 색을 선택했어요','도자기의 색을 살펴보고 계속 자유롭게 연습할 수 있어요.'],
-  finish:['표면의 반짝임을 선택했어요','유광과 무광을 비교해 본 뒤 계속 자유롭게 연습할 수 있어요.'],
+  finish:['표면의 반짝임을 선택했어요','유광·반광·무광을 비교해 보고 원하는 느낌을 골라요.'],
   dip:['담그는 깊이를 조절했어요','색이 입혀지는 범위를 살펴보고 계속 자유롭게 연습할 수 있어요.'],
   effect:['표면 무늬를 선택했어요','원하는 질감을 비교해 본 뒤 계속 자유롭게 연습할 수 있어요.'],
   glazeBrush:['유약 붓칠 도구를 선택했어요','다음 안내에서 붓의 불투명도를 조절해요.'],
@@ -6438,7 +6498,7 @@ var tutorialGuidance;
  }
  var copy={
   shape:['옆면을 좌우로 끌어 보세요','끌면 굴곡이 생겨요.','↔ 끌기'],inside:['오른쪽 안쪽 벽을 끌어 보세요','벽 두께를 조절할 수 있어요.','↔ 끌기'],trim:['바깥 벽을 조금씩 깎아 보세요','도구를 안쪽으로 천천히 밀어요.','↔ 끌기'],smooth:['겉면을 가볍게 문질러 보세요','작은 굴곡과 물레 자국을 정리해요.','문지르기'],smoothInner:['오른쪽 안쪽 벽을 문질러 보세요','안쪽 표면을 매끈하게 다듬어요.','문지르기'],
-  brush:['작품 위에 선을 그려 보세요','원하는 무늬를 자유롭게 그려요.','그리기'],brushRing:['작품 위에 띠를 그려 보세요','같은 높이로 한 바퀴 이어져요.','↔ 끌기'],stamp:['도자기를 눌러 도장을 찍어 보세요','고른 모양이 작품에 찍혀요.','누르기'],carve:['작품 위에 무늬를 새겨 보세요','문지른 자리에 홈이 생겨요.','↔ 끌기'],raised:['도자기에 선을 그려 보세요','흙 위로 솟은 무늬가 생겨요.','그리기'],carveRing:['작품 위를 끌어 띠를 새겨 보세요','둘레를 따라 홈이 이어져요.','↔ 끌기'],glazePaint:['원하는 부분에 유약을 칠해 보세요','원하는 만큼 더 칠할 수 있어요.','그리기'],load:['작품을 눌러 가마에 넣어 주세요','가마 문을 닫으면 굽기가 시작돼요.','누르기'],
+  brush:['작품 위에 선을 그려 보세요','원하는 무늬를 자유롭게 그려요.','그리기'],brushRing:['작품 위에 띠를 그려 보세요','같은 높이로 한 바퀴 이어져요.','↔ 끌기'],stamp:['누른 채 도장 위치를 잡아 보세요','원하는 위치에서 떼면 그 자리에 찍혀요.','누르기'],carve:['작품 위에 무늬를 새겨 보세요','문지른 자리에 홈이 생겨요.','↔ 끌기'],raised:['도자기에 선을 그려 보세요','흙 위로 솟은 무늬가 생겨요.','그리기'],carveRing:['작품 위를 끌어 띠를 새겨 보세요','둘레를 따라 홈이 이어져요.','↔ 끌기'],glazePaint:['원하는 부분에 유약을 칠해 보세요','원하는 만큼 더 칠할 수 있어요.','그리기'],load:['작품을 눌러 가마에 넣어 주세요','가마 문을 닫으면 굽기가 시작돼요.','누르기'],
   smoothSection:['단면을 눌러 보세요','안쪽 벽의 두께를 볼 수 있어요.'],solid:['전체를 눌러 보세요','다듬은 전체 모양을 확인해요.'],stampChoice:['도장을 골라 보세요','꽃·잎 등 원하는 모양을 찍을 수 있어요.'],rotate:['화살표를 눌러 돌려 보세요','반대편도 꾸밀 수 있어요.'],glazeBase:['바탕 유약을 선택해 주세요','작품 전체에 입힐 유약을 골라요.'],color:['원하는 유약 색을 골라 보세요','직접 색상과 코드를 고를 수도 있어요.'],finish:['반짝임을 골라 보세요','유광·반광·무광의 느낌을 비교해요.'],glazeBrush:['붓칠을 선택해 주세요','원하는 부분에 유약을 칠할 수 있어요.'],glazeOpacity:['불투명도를 움직여 보세요','낮출수록 바탕이 비쳐 보여요.'],glazeBaseReturn:['바탕 유약으로 돌아가 주세요','칠한 무늬는 그대로 유지돼요.'],dip:['담그는 깊이를 움직여 보세요','담그기를 켜고 슬라이더로 범위를 조절해요.'],effect:['표면 무늬를 골라 보세요','원하는 질감을 비교해 보세요.'],heat:['불 세기를 골라 보세요','선택한 불로 작품을 구워요.'],open:['가마 문을 열어 주세요','식은 작품을 꺼내 볼 수 있어요.'],photo:['완성된 작품을 살펴보세요','사진이 준비되면 작품을 직접 돌려볼 수 있어요.'],inspect360:['작품을 직접 돌려 보세요','끌거나 회전 화살표를 눌러요.'],size:['사진 속 작품 크기를 바꿔 보세요','− / 슬라이더 / ＋ 중 편한 방법을 사용해요.'],background:['완성 사진 배경을 골라 보세요','작품에 어울리는 배경을 찾아요.'],title:['작품 이름을 적어 주세요','이름을 적고 용도 칸으로 이동하거나 저장을 눌러요.'],purpose:['어디에 쓸 작품인가요?','찻잔·반지 보관함처럼 적어 보세요.'],save:['작품 카드를 저장해 보세요','이미지로 저장하거나 공유할 수 있어요.'],closeCard:['닫기를 눌러 작품으로 돌아가세요','작품은 내 진열장에도 남아 있어요.'],search:['감정 맡기기를 눌러 보세요','이때 가상 도자기 이미지와 작품 종류, 게임 등급이 OpenAI로 전송돼요.'],closeSearch:['닫기를 눌러 작품으로 돌아가세요','감정서를 받지 않아도 이어갈 수 있어요.'],home:['홈으로 돌아가 볼까요?','홈에서 언제든 다시 연습할 수 있어요.']
  };
  function describe(target,clip){
@@ -6464,13 +6524,13 @@ var mobileText={
  depth:'속 깊이를 늘리면 깊어지고, 줄이면 바닥이 두꺼워져요.',inside:'단면의 안쪽 벽을 좌우로 끌어 두께를 바꿔요.',
  smoothOuter:'바깥벽을 가볍게 문질러 작은 굴곡을 정리해요.',smoothInner:'단면의 안쪽 벽을 문질러 매끈하게 다듬어요.',
  brushSize:'굵기를 움직여 붓이 닿는 범위를 확인해요.',brush:'누른 채 끌면 고른 색으로 그려져요.',
- stampChoice:'찍고 싶은 도장 모양을 골라요.',stamp:'도자기를 한 번 눌러 도장을 찍어요.',
+ stampChoice:'찍고 싶은 도장 모양을 골라요.',stamp:'누른 채 옮겨요. 손을 떼면 그 자리에 찍혀요.',
  incised:'도자기 위를 끌어 들어간 무늬를 새겨요.',raised:'도자기 위를 끌어 솟은 무늬를 만들어요.',erase:'방금 그린 부분을 문질러 지워요.',
- rotate:'위쪽의 강조된 회전 버튼으로 뒷면을 봐요.',topView:'윗모습을 누르면 입구와 안쪽을 내려다봐요.',bottomView:'밑바닥을 눌러 작품 아래쪽도 봐요.',sideView:'옆모습을 눌러 원래 시점으로 돌아와요.',
+ rotate:'위쪽의 강조된 회전 버튼으로 뒷면을 봐요.',topView:'위에서 입구와 안쪽을 보고, 두 손가락으로 확대해요.',bottomView:'밑바닥도 두 손가락으로 확대해 꾸밀 수 있어요.',sideView:'옆모습을 눌러 원래 시점으로 돌아와요.',
  baseColor:'원하는 색을 누르면 작품 전체에 입혀져요.',finish:'유광, 반광, 무광 중에서 골라요.',
  dip:'위에서·아래에서 중 담글 방향도 고를 수 있어요.',dipColor:'담근 부분에 덧입힐 색을 골라요.',dipDepth:'깊이를 움직여 색이 입혀질 범위를 바꿔요.',dipAngle:'기울기를 움직이면 색의 경계가 비스듬해져요.',
  effect:'없음·점박이·잔금 중 원하는 무늬를 골라요.',brushColor:'원하는 부분에 칠할 붓 유약 색을 골라요.',glazeOpacity:'낮출수록 바탕색이 비쳐요.',glazeSize:'굵기를 움직여 붓이 닿는 범위를 확인해요.',glazePaint:'누른 채 끌어 원하는 곳에 유약을 칠해요.',
- photoSize:'상단의 − 또는 ＋를 눌러 보세요.',photoMove:'작품을 누른 채 끌어 사진 속 위치를 바꿔요.',background:'배경 카드를 누르면 바로 적용돼요.',orbit:'작품을 끌어 위·아래·뒤쪽까지 돌려 봐요.',photoReturn:'같은 스위치를 눌러 사진으로 돌아와요.'
+ photoSize:'상단의 − 또는 ＋를 눌러 보세요.',photoMove:'작품을 누른 채 끌어 사진 속 위치를 바꿔요.',background:'배경 카드를 누르면 바로 적용돼요.',orbit:'작품을 끌어 위·아래·뒤쪽까지 돌려 봐요.',photoReturn:'사진으로 돌아와요. 작품 정보는 위쪽 손잡이를 끌어 높이를 조절해요.'
  };
  function mobileInstruction(info,target,clip){if(innerWidth>=960)return info;var lesson=window.TodakTutorialLesson?.state(),body=lesson&&mobileText[lesson.exercise];info=info.slice();if(body&&!clip&&target!==$('sheetToggle')&&!target.closest('#tools,#dtools,#rackGlaze,#carveMode'))info[1]=body;setText($('tutorialTitle'),info[0]);return info;}
  
@@ -6530,7 +6590,7 @@ var mobileText={
    if(['brush','brushRing','stamp','carve','raised','carveRing','glazePaint'].indexOf(current().id)>=0)px=CX+rAt(t)*SV*.15;
    if(wheel&&(wheel.top()||wheel.bottom())&&st.stage!=='throw'){var l=wheel.bottom()?wheel.bottomLayout():wheel.layout();px=l.x+l.r*.2;py=l.y+l.r*.15;}
    if(current().id==='load'){var pv=pieceView();px=CX+pv.x;py=BASE+pv.y-st.height*SV*pv.s*.5;}
-   x=r.left+px*r.width/Math.max(1,W);y=r.top+py*r.height/Math.max(1,HC);kind=['stamp','load'].indexOf(current().id)>=0?'tap':['smooth','smoothInner'].indexOf(current().id)>=0?'rub':['brush','glazePaint','raised'].indexOf(current().id)>=0?'circle':current().id==='shape'?'shape':'drag';
+   x=r.left+px*r.width/Math.max(1,W);y=r.top+py*r.height/Math.max(1,HC);kind=current().id==='load'?'tap':['smooth','smoothInner'].indexOf(current().id)>=0?'rub':['brush','glazePaint','raised'].indexOf(current().id)>=0?'circle':current().id==='shape'?'shape':'drag';
   }
   if(!clip&&gesture&&target===intendedTarget()){kind=gesture.motion;if(target===cv&&Number.isFinite(gesture.x)){x=r.left+gesture.x*r.width/Math.max(1,W);y=r.top+gesture.y*r.height/Math.max(1,HC);}else if(kind==='range'){x=r.left+12+(r.width-24)*(Number(target.value)-Number(target.min))/(Number(target.max)-Number(target.min));y=r.top+r.height/2;}}
   if(!clip&&target===cv&&current().id==='brush'&&precisionBrushOn&&!dRing&&matchMedia('(pointer: coarse)').matches)y+=precisionBrushLift;
@@ -6624,23 +6684,23 @@ var stopOptionalTutorial;
   exercise('brushSize','붓 · 굵기를 조절해요','붓 아래에서 색과 불투명도도 고를 수 있어요. 먼저 굵기 슬라이더를 움직여 보세요.','#dsize',{deco:'brush',motion:'range'}),
   exercise('brush','붓 · 작품 위에 선을 그려요','누른 채 끌어 자유롭게 그려 보세요. 한 바퀴 띠를 고르면 같은 높이로 둘레를 따라 이어져요.','#cv',{deco:'brush',motion:'circle'}),
   exercise('stampChoice','도장 · 찍을 모양을 골라요','꽃·잎·별 등 원하는 모양을 눌러 보세요. 크기와 색도 아래에서 바꿀 수 있어요.','#stamps',{deco:'stamp'}),
-  exercise('stamp','도장 · 작품을 눌러 찍어요','선택한 도장 모양을 표시된 곳에 찍어 보세요.','#cv',{deco:'stamp',motion:'tap'}),
+  exercise('stamp','도장 · 위치를 잡고 떼면 찍혀요','누른 채 도장 미리보기를 옮겨요. 원하는 자리에 오면 손을 떼 보세요.','#cv',{deco:'stamp',motion:'drag'}),
   exercise('incised','조각칼 · 음각으로 홈을 새겨요','음각·파내기를 고른 뒤 작품 위를 끌어요. 들어간 홈이 생겨요.','#cv',{deco:'carve',mode:'incised',motion:'circle'}),
   exercise('raised','조각칼 · 양각으로 무늬를 올려요','양각·돋우기를 고른 뒤 작품 위를 끌어요. 솟은 무늬가 생겨요.','#cv',{deco:'carve',mode:'raised',motion:'circle'}),
   exercise('erase','지우개 · 그린 무늬를 지워요','방금 꾸민 곳을 문질러 보세요. 굵기를 키우면 넓게 지울 수 있어요.','#cv',{deco:'erase',motion:'rub'}),
   exercise('rotate','오른쪽 돌리기 버튼을 눌러요','화면 위 오른쪽의 강조된 회전 버튼을 누르면 작품이 돌아가요. 뒷면도 보고 꾸밀 수 있어요.','#rotR'),
-  exercise('topView','위에서 보고 꾸밀 수도 있어요','위를 누르면 입구와 안쪽을 내려다봐요. 윗면에서도 붓·도장·조각칼을 쓸 수 있어요.','#wheelTop-deco'),
-  exercise('bottomView','밑바닥도 꾸밀 수 있어요','밑바닥을 눌러 보세요. 이름이나 표시를 넣을 때도 사용할 수 있어요.','#wheelBottom-deco'),
+  exercise('topView','위에서 보고 꾸밀 수도 있어요','위를 누르면 입구와 안쪽이 보여요. 두 손가락을 벌리거나 마우스 휠을 굴려 확대할 수 있어요.','#wheelTop-deco'),
+  exercise('bottomView','밑바닥도 꾸밀 수 있어요','밑바닥을 눌러 작품 아래쪽을 봐요. 두 손가락이나 마우스 휠로 확대해 꾸밀 수 있어요.','#wheelBottom-deco'),
   exercise('sideView','옆면으로 돌아와요','옆면을 누르면 원래 시점으로 돌아와요. 실수하면 되돌리기·다시하기를 사용해요.','#wheelSide-deco')
  ],
  glaze:[
   exercise('baseColor','바탕 유약 · 전체 색을 골라요','바탕색 칠하기를 고른 뒤 색을 누르면 작품 전체에 입혀져요. 원하는 색을 직접 고를 수도 있어요.','#swatches',{glaze:'base'}),
-  exercise('finish','유광·무광을 골라 보세요','유광은 빛이 반사되고, 무광은 부드럽게 퍼져요. 원하는 느낌을 눌러 보세요.','#finish',{glaze:'base'}),
+  exercise('finish','유광·반광·무광을 골라 보세요','유광은 선명하게 반짝이고, 반광은 은은하게 반짝여요. 무광은 반사가 가장 부드러워요.','#finish',{glaze:'base'}),
   exercise('dip','담그기 · 다른 색을 덧입혀요','담그기를 켜고 위에서·아래에서 중 방향을 골라요. 깊이와 기울기로 색이 입혀질 범위를 바꿀 수 있어요.','#dip [data-dip=custom]',{glaze:'base'}),
   exercise('dipColor','담그기 · 덧입힐 색을 골라요','고른 방향에서 담근 부분에 덧입힐 색이에요. 직접 색을 고를 수도 있어요.','#dots',{glaze:'base'}),
   exercise('dipDepth','담그기 · 깊이로 범위를 바꿔요','슬라이더를 움직여 색이 어디까지 입혀지는지 확인해 보세요.','#dipDepth',{glaze:'base',motion:'range'}),
   exercise('dipAngle','담그기 · 기울기도 바꿀 수 있어요','기울기 슬라이더를 움직여 경계선을 비스듬하게 만들어 보세요. 0°에서는 수평이에요.','#dipAngle',{glaze:'base',motion:'range'}),
-  exercise('effect','표면 무늬 · 없음·점박이·잔금','점박이는 작은 점, 잔금은 유약의 가는 균열을 표현해요. 하나를 골라 보세요.','#fx',{glaze:'base'}),
+  exercise('effect','표면 무늬 · 없음·점박이·잔금','점박이는 작은 점, 잔금은 가는 균열 무늬예요. 구운 뒤 완성 사진과 360° 감상에서 볼 수 있어요.','#fx',{glaze:'base'}),
   exercise('brushColor','붓 유약 · 부분에 칠할 색을 골라요','붓으로 유약 칠하기를 고르고 색을 골라요. 전체 색 위에 직접 칠한 부분만 더해져요.','#glazeBrushSwatches',{glaze:'brush'}),
   exercise('glazeOpacity','붓 유약 · 불투명도를 조절해요','낮출수록 바탕이 비쳐요. 0%에서는 칠해지지 않으니 조금 올려 두세요.','#glazeOpacity',{glaze:'brush',motion:'range'}),
   exercise('glazeSize','붓 유약 · 붓 굵기를 조절해요','가늘게 선을 그리거나 넓게 칠할 수 있어요. 슬라이더를 움직여 보세요.','#glazeBrushSize',{glaze:'brush',motion:'range'}),
@@ -6651,7 +6711,7 @@ var stopOptionalTutorial;
   exercise('photoMove','완성 사진 · 작품을 옮겨요','작품을 누른 채 끌어 크기를 유지하면서 위치를 바꿔요.','#cv',{motion:'drag'}),
   exercise('background','완성 사진 · 배경을 골라요','배경 카드 하나를 누르면 완성 사진에 바로 적용돼요.','#ui-background-picker'),
   exercise('orbit','360° 감상 · 작품을 돌려 봐요','360° 감상을 켜고 작품을 끌어 보세요. 위·아래·뒤쪽까지 돌려 볼 수 있어요.','#finished360Canvas',{orbit:true,motion:'circle'}),
-  exercise('photoReturn','완성 사진으로 돌아와요','같은 스위치를 다시 눌러 사진으로 돌아와요. 여기서 카드로 저장를 열 수 있어요.','#ui-result-toggle')
+  exercise('photoReturn','완성 사진으로 돌아와요','같은 스위치를 다시 눌러 사진으로 돌아와요. 카드로 저장을 눌러 작품을 이미지로 남길 수 있어요.','#ui-result-toggle')
  ]};
  function stageCourse(){return current()&&courses[current().stage]||[];}
  var practiceExercise='';
@@ -6742,8 +6802,9 @@ var stopOptionalTutorial;
  });});
  window.addEventListener('todak-trimmed',function(){learn('trim');});
  function inkSample(hit){if(!hit)return '';var x=Math.min(TW-3,Math.max(0,Math.floor(hit.u*TW))),y=Math.min(TH-3,Math.max(0,Math.floor((1-hit.v)*TH)));return Array.from(paint.x.getImageData(x,y,3,3).data).join(',')+'|'+Array.from(carve.x.getImageData(x,y,3,3).data).join(',');}
- var decorate=applyDeco;applyDeco=function(hit){var l=active&&lesson(),before=texVer,erasing=l&&l.id==='erase'&&dTool==='erase',ink=erasing?inkSample(hit):'',result=decorate.apply(this,arguments);if(active&&l&&!l.preparing&&texVer!==before){if(dTool==='brush'&&dOpacity>0)learn('brush');if(dTool==='stamp'&&dOpacity>0)learn('stamp');if(dTool==='carve')learn(dCarveMode==='raised'?'raised':'incised');if(erasing&&ink!==inkSample(hit))learn('erase');}return result;};
+ var decorate=applyDeco;applyDeco=function(hit){var l=active&&lesson(),before=texVer,erasing=l&&l.id==='erase'&&dTool==='erase',ink=erasing?inkSample(hit):'',result=decorate.apply(this,arguments);if(active&&l&&!l.preparing&&texVer!==before){if(dTool==='brush'&&dOpacity>0)learn('brush');if(dTool==='carve')learn(dCarveMode==='raised'?'raised':'incised');if(erasing&&ink!==inkSample(hit))learn('erase');}return result;};
  window.addEventListener('todak-glaze-painted',function(){learn('glazePaint');});
+ window.addEventListener('todak-stamp-placed',function(){learn('stamp');});
  window.addEventListener('todak-inspection-rotated',function(){if(document.body.classList.contains('ui-inspecting'))learn('orbit');});
  var inputLessons={trimWidth:'trimWidth',trimStrength:'trimStrength',cavityDepth:'depth',dsize:'brushSize',dipDepth:'dipDepth',dipAngle:'dipAngle',glazeOpacity:'glazeOpacity',glazeBrushSize:'glazeSize',photoObjectSize:'photoSize'};
  document.addEventListener('input',function(e){if(!active||!current()||!e.isTrusted)return;var l=lesson();if(l&&!l.preparing){var id=inputLessons[e.target.id];if(id)learn(id);customColor(e);}});
@@ -7230,10 +7291,10 @@ function uiUsesSheet(){return window.TodakReferenceLayout?.stackedWorkspace()??(
   touchPoints.set(e.pointerId,touchPosition(e));if(touchPoints.size<2&&!touchNavigation){touchStartPoint=touchPosition(e);touchTravel=0;return;}
   if(!touchNavigation){
    $('activeToolCursor').hidden=true;
-   touchNavigation=true;var gesture=historyGesture,snapshot=gesture&&gesture.initial,hasStroke=touchTravel>6||(st.stage==='throw'&&tool==='trim'&&ptr.changed);if(historyTimer!==null)clearInterval(historyTimer);historyTimer=null;
+   touchNavigation=true;var wasStamp=window.TodakWheel?.cancelStamp(),gesture=historyGesture,snapshot=gesture&&gesture.initial,hasStroke=touchTravel>6||(st.stage==='throw'&&tool==='trim'&&ptr.changed);if(historyTimer!==null)clearInterval(historyTimer);historyTimer=null;
    var changedSurface=window.TodakWheel?.cancelGesture(hasStroke);
    if(hasStroke){endDrag();endHistoryGesture();}
-   else{if(gesture){undo=undo.filter(function(frame){return gesture.records.indexOf(frame)<0;});redo=gesture.previousRedo;}pending=null;historyGesture=null;historyPointers.clear();if(snapshot&&(!overheadEditing()||changedSurface))restore(snapshot);}
+   else{if(gesture){undo=undo.filter(function(frame){return gesture.records.indexOf(frame)<0;});redo=gesture.previousRedo;}pending=null;historyGesture=null;historyPointers.clear();if(snapshot&&!wasStamp&&(!overheadEditing()||changedSurface))restore(snapshot);}
    sculptTouchId=null;ptr.waitingForClay=false;ptr.down=ptr.paint=ptr.rotating=ptr.dipping=false;pts={};pinch=null;historyUI();
   }
   touchPinch=touchPair();touchPinch.z=Z;e.preventDefault();e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId);}catch(_){}
@@ -8071,7 +8132,7 @@ window.TodakViewLayout=function(max,opening){
   svg.dataset.tool=k;svg.dataset.radiusCm=size;svg.dataset.radiusX=rx;svg.dataset.radiusY=ry;svg.style.display='block';path.setAttribute('d',ellipse(cx,cy,rx,ry));
   var color=sizeRange?(k==='brush'||k==='stamp'?css(pigColor()):k==='glaze'?'var(--ref-blue)':null):null;
   path.style.fill=color&&k!=='stamp'?'color-mix(in srgb,'+ color +' 46%,transparent)':'';
-  stamp.style.stroke=color||'';
+  stamp.style.stroke=k==='stamp'&&(color||css(pigColor()))||'';
   stamp.setAttribute('d',k==='stamp'?(STAMP_PATHS[dStamp]||STAMP_PATHS.flower):'');stamp.setAttribute('transform','translate('+cx+' '+cy+') scale('+(rx/20)+' '+(ry/20)+') rotate('+stampRotation+')');
  }
  function locate(e){var b=cv.getBoundingClientRect();point={x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top-(usesPrecisionBrush(e)?precisionBrushLift:0))*HC/b.height};}
@@ -8080,7 +8141,7 @@ window.TodakViewLayout=function(max,opening){
  cv.addEventListener('pointermove',function(e){if(e.pointerType==='touch'&&held!==e.pointerId)return;track(e);});
  document.addEventListener('pointerup',function(){if(!sizeRange)clear();},true);
  document.addEventListener('pointercancel',clear,true);
- cv.addEventListener('pointerleave',function(){if(!sizeRange)clear();});window.addEventListener('blur',clear);
+ cv.addEventListener('pointerleave',function(){if(!sizeRange)clear();});window.addEventListener('blur',function(){TodakWheel.cancelStamp();clear();});
  document.addEventListener('input',function(e){
   var range=e.target;if(!['dsize','stampRotation','glazeBrushSize','hsize','trimWidth'].includes(range.id))return;
   sizeRange=['dsize','stampRotation','glazeBrushSize'].includes(range.id)?range:null;
@@ -8088,8 +8149,8 @@ window.TodakViewLayout=function(max,opening){
  });
  document.addEventListener('click',function(e){if(e.target.closest('#tools,#dtools,#ui-touch-deco,#ui-touch-glaze,#sheetViewBar,#homeBtn'))clear();});
  var baseDraw=draw;draw=function(){var result=baseDraw.apply(this,arguments);if(svg.style.display!=='none')render();return result;};
- var stage=setStage;setStage=function(){clear();return stage.apply(this,arguments);};var home=showHome;showHome=function(){clear();return home.apply(this,arguments);};var fresh=freshClay;freshClay=function(){clear();return fresh.apply(this,arguments);};
- window.TodakToolSizePreview={clear:clear,state:function(){return{visible:svg.style.display!=='none',tool:svg.dataset.tool,radiusCm:Number(svg.dataset.radiusCm),rx:Number(svg.dataset.radiusX),ry:Number(svg.dataset.radiusY)};}};
+ var stage=setStage;setStage=function(){TodakWheel.cancelStamp();clear();return stage.apply(this,arguments);};var home=showHome;showHome=function(){TodakWheel.cancelStamp();clear();return home.apply(this,arguments);};var fresh=freshClay;freshClay=function(){TodakWheel.cancelStamp();clear();return fresh.apply(this,arguments);};
+ window.TodakToolSizePreview={clear:clear,trackStamp:function(p){preview=false;sizeRange=null;clearTimeout(timer);point=p;render();},state:function(){return{visible:svg.style.display!=='none',tool:svg.dataset.tool,radiusCm:Number(svg.dataset.radiusCm),rx:Number(svg.dataset.radiusX),ry:Number(svg.dataset.radiusY)};}};
 })();
 
 /* On phones the closed drawer is one entry point, rather than a second toolbar. */
@@ -8506,7 +8567,7 @@ if(hot&&hot.ready){hot.ready(start);}else{start((hot&&hot.data)||{});}
 })();
 </script>
 <script src="home-shelf.js?v=b8a440fea6d6"></script>
-<script src="tutorial-preview.js?v=4d44224958ca"></script>
+<script src="tutorial-preview.js?v=9c470e69efc9"></script>
 <script>
 for(const id of ["goFree","goChallenge"]){
   document.getElementById(id).addEventListener("click",()=>{
