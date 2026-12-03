@@ -20,7 +20,7 @@
     deco: [text('꾸미기 도구 익히기', 'Learn the decorating tools'), [
       ['brush', text('붓', 'Brush'), text('굵기를 고르고 작품 위를 끌어 그려요.', 'Choose a size and drag across the piece to paint.')],
       ['carve', text('조각칼', 'Carve'), text('조각칼로 선을 그으면 홈을 파거나 돋울 수 있어요.', 'Drag the carving tool to cut or raise a line.')],
-      ['stamp', text('도장', 'Stamp'), text('모양을 고르고 원하는 곳을 눌러 찍어요.', 'Choose a stamp and tap where you want it.')],
+      ['stamp', text('도장', 'Stamp'), text('누른 채 도장 위치를 옮겨요. 원하는 자리에서 떼면 찍혀요.', 'Press and drag the stamp. Release where you want the mark.')],
       ['erase', text('지우개', 'Erase'), text('지울 무늬 위를 가볍게 문질러요.', 'Rub over the decoration to erase it.')],
     ]],
     glaze: [text('유약 도구 익히기', 'Learn the glazing tools'), [
@@ -56,7 +56,7 @@
   sample.height = 420;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const touchDemoLayout = matchMedia('(hover: none) and (pointer: coarse) and (max-width: 1700px), (max-width: 599px)');
-  const touchRecorded = new Set(['shape', 'trim', 'thick']);
+  const touchRecorded = new Set(['shape', 'trim', 'thick', 'stamp']);
   const mediaToggle = element('button', 'ref-lesson-media-toggle');
   mediaToggle.type = 'button';
   const caption = element('p', 'ref-lesson-instruction');
@@ -87,7 +87,7 @@
     const touchClip = touchRecorded.has(name) && touchDemoLayout.matches;
     dialog.toggleAttribute('data-touch-clip', touchClip);
     const nameOnDisk = touchClip ? name + '-touch' : name;
-    const version = name === 'thick' ? '?v=outward-wall' : name === 'controls' ? '?v=2' : '';
+    const version = name === 'stamp' ? '?v=press-drag-release' : name === 'thick' ? '?v=outward-wall' : name === 'controls' ? '?v=2' : '';
     const languagePath = english && !touchClip ? 'en/' : '';
     sample.src = asset + languagePath + nameOnDisk + (playing ? '-demo' : '-still') + '.webp' + version;
     mediaToggle.textContent = playing ? 'Ⅱ' : '▶';
@@ -153,8 +153,8 @@
     if (stage === 'done') {
       title.textContent = text('완성작 살펴보기', 'View your finished piece');
       panel.removeAttribute('aria-labelledby');
-      caption.textContent = text('상단에서 배경을 바꾸거나 360°로 감상해요.\n카드로 저장·공유를 누르면 작품을 이미지로 저장할 수 있어요.',
-        'Use the top bar to change the background or view your piece in 360°. Open the work card to save an image.');
+      caption.textContent = text('상단에서 배경을 바꾸거나 360°로 감상해요.\n카드로 저장을 누르면 작품을 이미지로 남길 수 있어요.\n모바일에서는 작품 정보 위쪽 손잡이를 끌어 높이를 조절해요.',
+        'Use the top bar to change the background or view your piece in 360°. Open the work card to save an image. On mobile, drag the handle to resize the details panel.');
       dialog.showModal();
       close.focus({ preventScroll: true });
       return true;
@@ -246,7 +246,7 @@
     brushSize: ['붓 굵기를 정해요', 'Set the brush width'],
     brush: ['작품 위를 끌어 그려 보세요', 'Drag across the piece to paint'],
     stampChoice: ['도장 모양을 골라요', 'Choose a stamp'],
-    stamp: ['작품을 눌러 도장을 찍어요', 'Tap the piece to stamp it'],
+    stamp: ['누른 채 옮기고 떼면 찍혀요', 'Press, drag and release to stamp'],
     incised: ['파내기로 선을 그어 보세요', 'Carve a recessed line'],
     raised: ['돋우기로 선을 그어 보세요', 'Carve a raised line'],
     erase: ['그린 무늬를 문질러 지워요', 'Rub to erase a mark'],
@@ -255,7 +255,7 @@
     bottomView: ['밑바닥을 눌러 뒤집어 봐요', 'Tap Bottom to look underneath'],
     sideView: ['옆을 눌러 옆면으로 돌아가요', 'Tap Side to return'],
     baseColor: ['전체에 입힐 색을 골라요', 'Choose a base glaze color'],
-    finish: ['유광·무광을 골라요', 'Choose gloss or matte'],
+    finish: ['유광·반광·무광을 골라요', 'Choose gloss, satin or matte'],
     dip: ['덧입힐 담그기 방향을 골라요', 'Choose a dipping direction'],
     dipColor: ['덧입힐 색을 골라요', 'Choose a dip color'],
     dipDepth: ['담그는 깊이를 조절해요', 'Adjust the dipping depth'],
@@ -271,7 +271,7 @@
     orbit: ['360° 감상으로 돌려 봐요', 'Turn the piece in 360° view'],
     photoReturn: ['완성 사진으로 돌아와요', 'Return to the finished photo'],
     photo: ['작품 카드를 열어 봐요', 'Open the work card'],
-    searchOpen: ['뭘 닮았을까?를 열어 봐요', 'Open Find similar objects'],
+    searchOpen: ['내가 만든 도자기, 얼마일까?를 열어 봐요', 'Open What’s this piece worth?'],
   };
   let lastProgress;
   function styleCoach(stage, lesson, done) {
