@@ -8,6 +8,10 @@
     if (value) node.textContent = value;
     return node;
   };
+  const touchBrushInstruction = text(
+    '손가락을 대고 파란 점으로 시작점을 확인해요. 손을 떼지 않고 끌면 그 자리부터 그려져요.',
+    'Touch the piece and check the blue dot. Keep your finger down and drag to paint from that spot.'
+  );
   const asset = 'renewal-assets/lessons/';
   const courses = {
     throw: [text('빚기 도구 익히기', 'Learn the shaping tools'), [
@@ -56,7 +60,8 @@
   sample.height = 420;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const touchDemoLayout = matchMedia('(hover: none) and (pointer: coarse) and (max-width: 1700px), (max-width: 599px)');
-  const touchRecorded = new Set(['shape', 'trim', 'thick', 'stamp']);
+  const touchRecorded = new Set(['shape', 'trim', 'thick', 'stamp', 'brush']);
+  const touchBrush = matchMedia('(pointer: coarse)');
   const mediaToggle = element('button', 'ref-lesson-media-toggle');
   mediaToggle.type = 'button';
   const caption = element('p', 'ref-lesson-instruction');
@@ -84,10 +89,10 @@
   const shown = new Set();
 
   function showSample(name) {
-    const touchClip = touchRecorded.has(name) && touchDemoLayout.matches;
+    const touchClip = name === 'brush' ? touchBrush.matches : touchRecorded.has(name) && touchDemoLayout.matches;
     dialog.toggleAttribute('data-touch-clip', touchClip);
     const nameOnDisk = touchClip ? name + '-touch' : name;
-    const version = name === 'stamp' ? '?v=press-drag-release' : name === 'thick' ? '?v=outward-wall' : name === 'controls' ? '?v=2' : '';
+    const version = name === 'brush' && touchClip ? '?v=aim-then-draw' : name === 'stamp' ? '?v=press-drag-release' : name === 'thick' ? '?v=outward-wall' : name === 'controls' ? '?v=2' : '';
     const languagePath = english && !touchClip ? 'en/' : '';
     sample.src = asset + languagePath + nameOnDisk + (playing ? '-demo' : '-still') + '.webp' + version;
     mediaToggle.textContent = playing ? 'Ⅱ' : '▶';
@@ -111,7 +116,7 @@
     panel.setAttribute('aria-labelledby', buttons[index].id);
     showSample(name);
     sample.alt = text(tool + ' 실습 화면', tool + ' practice view');
-    caption.textContent = instruction;
+    caption.textContent = name === 'brush' && touchBrush.matches ? touchBrushInstruction : instruction;
     if (focus) buttons[index].focus();
   }
   previous.onclick = () => { if (selected > 0) select(selected - 1); };
@@ -124,9 +129,11 @@
     playing = !reducedMotion.matches;
     if (dialog.open && courses[currentStage]) select(selected);
   });
-  touchDemoLayout.addEventListener('change', () => {
+  const updateDemoLayout = () => {
     if (dialog.open && courses[currentStage]) select(selected);
-  });
+  };
+  touchDemoLayout.addEventListener('change', updateDemoLayout);
+  touchBrush.addEventListener('change', updateDemoLayout);
   tabs.addEventListener('keydown', (event) => {
     const length = tabs.children.length;
     const choices = { ArrowRight: (selected + 1) % length, ArrowLeft: (selected + length - 1) % length,
@@ -244,7 +251,9 @@
     smoothOuter: ['바깥벽을 문질러 보세요', 'Rub the outer wall'],
     smoothInner: ['안쪽 벽을 문질러 보세요', 'Rub the inner wall'],
     brushSize: ['붓 굵기를 정해요', 'Set the brush width'],
-    brush: ['작품 위를 끌어 그려 보세요', 'Drag across the piece to paint'],
+    brush: touchBrush.matches
+      ? ['파란 점을 확인하고 손을 댄 채 끌어 보세요', 'Check the blue dot, then drag without lifting']
+      : ['작품 위를 끌어 그려 보세요', 'Drag across the piece to paint'],
     stampChoice: ['도장 모양을 골라요', 'Choose a stamp'],
     stamp: ['누른 채 옮기고 떼면 찍혀요', 'Press, drag and release to stamp'],
     incised: ['파내기로 선을 그어 보세요', 'Carve a recessed line'],
