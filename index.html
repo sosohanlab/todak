@@ -1898,9 +1898,12 @@ $("carveMode").addEventListener("click",function(e){var b=e.target.closest("[dat
 function brushPressure(e){var raw=Number(e.pressure),kind=e.pointerType;return kind==='pen'&&raw>0?clamp(raw,.02,1):kind==='touch'&&raw>0&&Math.abs(raw-.5)>.001?clamp(raw,.02,1):.65;}
 var brushPaths=[];
 function brushPoint(x,y,rx,ry,p){return {x:x,y:y,rx:Math.max(.7,rx),ry:Math.max(.7,ry),p:p==null?.65:p};}
+function usesFullBrushPigment(){
+ return st.stage==="deco"&&dTool==="brush"&&dOpacity===1;
+}
 function brushStroke(c,points){
  if(!points.length)return;
- var samples=[],keys=['x','y','rx','ry','p'];
+ var solid=usesFullBrushPigment(),samples=[],keys=['x','y','rx','ry','p'];
  function mid(a,b){var v={};keys.forEach(function(k){v[k]=(a[k]+b[k])/2;});return v;}
  function add(a,b,d,t){var v={};keys.forEach(function(k){v[k]=(1-t)*(1-t)*a[k]+2*(1-t)*t*b[k]+t*t*d[k];});samples.push(v);}
  for(var i=0;i<points.length;i++){
@@ -1915,18 +1918,21 @@ function brushStroke(c,points){
  function edge(v,angle,scale){return [v.x+Math.cos(angle)*v.rx*v.width*scale,v.y+Math.sin(angle)*v.ry*v.width*scale];}
  function line(v,angle,scale,first){var xy=edge(v,angle,scale);if(first)c.moveTo(xy[0],xy[1]);else c.lineTo(xy[0],xy[1]);}
  c.save();c.lineJoin=c.lineCap='round';
- var bands=[1,.98,.95,.91,.86,.78,.64,.46],loads=[.08,.14,.23,.30,.35,.30,.18,.08];
+ var bands=solid?[1,.96,.91,.85,.78,.70]:[1,.98,.95,.91,.86,.78,.64,.46];
+ var loads=solid?[.09,.18,.28,.40,.64,1]:[.08,.14,.23,.30,.35,.30,.18,.08];
  bands.forEach(function(scale,k){
   c.beginPath();samples.forEach(function(v,i){line(v,v.angle+Math.PI/2,scale,i===0);});
   var end=samples[samples.length-1],start=samples[0];
   for(var j=1;j<=12;j++)line(end,end.angle+Math.PI/2-j*Math.PI/12,scale);
   for(var i=samples.length-1;i>=0;i--)line(samples[i],samples[i].angle-Math.PI/2,scale);
   for(var j=1;j<=12;j++)line(start,start.angle-Math.PI/2-j*Math.PI/12,scale);
-  c.closePath();c.globalAlpha=loads[k]*(.4+.6*average);c.fill();
+  c.closePath();c.globalAlpha=loads[k]*(solid?1:(.4+.6*average));c.fill();
  });
  // Subtle filament grain in the wet pigment, never empty comb-like channels.
- c.globalCompositeOperation='destination-out';c.globalAlpha=.055;c.strokeStyle='#000';
- [-.61,-.33,.16,.49,.72].forEach(function(offset){c.beginPath();samples.forEach(function(v,i){var xy=edge(v,v.angle+Math.PI/2,offset);if(i)c.lineTo(xy[0],xy[1]);else c.moveTo(xy[0],xy[1]);});c.lineWidth=.45;c.stroke();});
+ if(!solid){
+  c.globalCompositeOperation='destination-out';c.globalAlpha=.055;c.strokeStyle='#000';
+  [-.61,-.33,.16,.49,.72].forEach(function(offset){c.beginPath();samples.forEach(function(v,i){var xy=edge(v,v.angle+Math.PI/2,offset);if(i)c.lineTo(xy[0],xy[1]);else c.moveTo(xy[0],xy[1]);});c.lineWidth=.45;c.stroke();});
+ }
  c.restore();
 }
 function brushSegment(c,ax,ay,bx,by,rx,ry,p){brushStroke(c,[brushPoint(ax,ay,rx,ry,p),brushPoint(bx,by,rx,ry,p)]);}
@@ -1964,7 +1970,7 @@ function dab(u,v,size,ring,fromU,fromV){
   for(i=0;i<targets.length;i++){
     c=targets[i];
     c.globalCompositeOperation=dTool==="erase"?"destination-out":"source-over";
-    if(ring){if(dTool==='brush'){var color=css(pigColor()),wash=c.createLinearGradient(0,y-ry,0,y+ry);wash.addColorStop(0,'transparent');wash.addColorStop(.12,color);wash.addColorStop(.88,color);wash.addColorStop(1,'transparent');c.save();c.fillStyle=wash;c.globalAlpha=.72;c.fillRect(0,y-ry,TW,ry*2);c.restore();}else c.fillRect(0,y-ry,TW,ry*2);}
+    if(ring){if(dTool==='brush'){var color=css(pigColor()),wash=c.createLinearGradient(0,y-ry,0,y+ry);wash.addColorStop(0,'transparent');wash.addColorStop(.12,color);wash.addColorStop(.88,color);wash.addColorStop(1,'transparent');c.save();c.fillStyle=wash;c.globalAlpha=usesFullBrushPigment()?1:.72;c.fillRect(0,y-ry,TW,ry*2);c.restore();}else c.fillRect(0,y-ry,TW,ry*2);}
     else{
       for(k=-1;k<=1;k++){
         dx=k*TW; if(x+dx+rx<0||x+dx-rx>TW)continue;
