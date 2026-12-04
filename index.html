@@ -161,7 +161,7 @@ let initialSharedChallenge=takeSharedChallenge();
     "브라우저 메뉴(⋮)에서 '홈 화면에 추가' 또는 '앱 설치'를 골라요.":"Choose Add to Home Screen or Install app from your browser menu (⋮).",
     '도자기 공방':'Pottery studio', '공방의 물레 위에 놓인 도자기':'Pottery on the studio wheel', '조작판':'Work controls',
     '도장 회전':'Stamp rotation', '정밀 그리기':'Precision drawing',
-    '손가락 위의 파란 점을 따라 그려요.':'Paint follows the blue dot above your finger.',
+    '파란 점으로 시작점을 확인하고, 손을 댄 채 움직여 그려요.':'Check the blue dot, then drag without lifting to paint.',
     '도구 설정 접기':'Collapse tool settings', '제작 도구 설정':'Studio tool settings',
     '도구창 높이 · 위아래로 끌어 조절':'Tool panel height · drag to resize', '작품 정보 접기':'Collapse artwork details',
     '내 진열장 닫기':'Close my showcase', '완성한 작품 진열장':'Showcase of finished pieces',
@@ -1070,7 +1070,7 @@ input#title,input#purpose{width:100%;box-sizing:border-box;border:1px solid #c7c
         </div>
         <div class="field" id="f-precision-brush" hidden>
           <button type="button" class="chip" id="precisionBrush" aria-pressed="true" aria-describedby="precisionBrushTip">정밀 그리기</button>
-          <p class="tip" id="precisionBrushTip">손가락 위의 파란 점을 따라 그려요.</p>
+          <p class="tip" id="precisionBrushTip">파란 점으로 시작점을 확인하고, 손을 댄 채 움직여 그려요.</p>
         </div>
         <div class="field" id="f-ring">
           <span class="label">긋는 법</span>
@@ -1716,12 +1716,14 @@ function shapeStartAllowed(x,t){
   var allowance=ptr.mouse?1:1+Math.min(.85,8/SV);
   return t>=-.05&&t<=1.1&&Math.abs(x-CX)/SV<=rAt(clamp(t,0,1))+allowance;
 }
-function thicknessStartAllowed(x,t){
+function thicknessTarget(x,t){
   var height=t*st.height;
-  if(st.height-st.floor<=.05||height<st.floor+.02||height>st.height+.25)return false;
+  if(st.height-st.floor<=.05||height<st.floor-.2||height>st.height+.25)return null;
   var level=clamp(t,0,1),radius=Math.abs(x-CX)/SV,inner=innerAt(level);
+  // The center deepens the cavity. It must never grab a nearby wall.
+  if(radius<=Math.min(.7,Math.max(.15,inner*.5)))return "floor";
   var tolerance=Math.max(clamp(16/SV,.4,1)*2,24/SV);
-  return Math.abs(radius-inner)<=tolerance;
+  return height>=st.floor+.02&&Math.abs(radius-inner)<=tolerance?"wall":null;
 }
 function spongeLipContact(x,y){
   var distance=Math.hypot((x-CX)/SV,(y-BASE+st.height*SV)/(SV*TILT));
@@ -1801,11 +1803,20 @@ function touchClay(dt){
     if(st.height-st.floor<=.05)return 0;
     if(ptr.w0==null){
       var startX=ptr.sx==null?ptr.x:ptr.sx,startY=ptr.sy==null?ptr.y:ptr.sy,level=(BASE-startY)/(SV*h),startT=clamp(level,0,1),startD=Math.abs(startX-CX)/SV;
-      ptr.invalidThickness=!thicknessStartAllowed(startX,level);
+      ptr.thicknessTarget=thicknessTarget(startX,level);
+      ptr.floor0=st.floor;
       ptr.w0=st.inner.slice();ptr.wg=Array(N).fill(0);ptr.innerStart=st.inner.slice();ptr.innerTargets=st.inner.slice();ptr.innerLastRow=startT*(N-1);ptr.innerOffset=startD-heldProfileAt(st.inner,startT,false);ptr.innerLastRadius=heldProfileAt(st.inner,startT,false);ptr.innerSide=startX<CX?-1:1;
-      $("toolTip").textContent=ptr.invalidThickness?"단면의 안쪽 벽을 잡고 밀고 당겨 주세요. 바닥은 움직이지 않아요.":"안쪽 벽을 따라 밀고 당겨 다듬어요. 바깥 윤곽과 바닥 높이는 바뀌지 않아요.";
     }
-    if(ptr.invalidThickness)return 0;
+    if(ptr.thicknessTarget==="floor"){
+      var floorMin=Math.min(ptr.floor0,minimumClayFloor());
+      var dug=Math.round(Math.max(0,(ptr.y-ptr.sy)/SV)*10)/10;
+      var nextFloor=Math.max(floorMin,ptr.floor0-dug);
+      moved=Math.abs(st.floor-nextFloor);
+      st.floor=nextFloor;
+      ptr.contact=moved>0;
+      return moved;
+    }
+    if(ptr.thicknessTarget!=="wall")return 0;
     var heldRadius=(ptr.x-CX)*ptr.innerSide/SV-ptr.innerOffset;
     for(j=0;j<N;j++){
       if(j*rowH<st.floor-.01)continue;
@@ -2696,6 +2707,10 @@ function onHeightHandle(x,y){
 function usesPrecisionBrush(e){
   return precisionBrushOn&&e.pointerType==='touch'&&st.stage==='deco'&&dTool==='brush'&&!dRing;
 }
+function brushTouchMoved(start,x,y){
+  var rect=cv.getBoundingClientRect();
+  return Math.hypot((x-start.x)*rect.width/W,(y-start.y)*rect.height/HC)>6;
+}
 function pos(e,startSculpt){
   ptr.brushPressure=brushPressure(e);
   var rect=cv.getBoundingClientRect();
@@ -2706,7 +2721,7 @@ function pos(e,startSculpt){
     if(tool==='thick'){
       var raisedY=Math.max(0,ptr.y-60*HC/rect.height);
       var heightScale=st.height*SV;
-      if(!thicknessStartAllowed(ptr.x,(BASE-raisedY)/heightScale)&&thicknessStartAllowed(ptr.x,(BASE-ptr.y)/heightScale)){
+      if(!thicknessTarget(ptr.x,(BASE-raisedY)/heightScale)&&thicknessTarget(ptr.x,(BASE-ptr.y)/heightScale)){
         sculptTouchLift=0;
       }
     }
@@ -2739,7 +2754,7 @@ function acquireClayTouch(fromX,fromY){
   for(var i=1;i<=steps;i++){
     var x=fromX+dx*i/steps,y=fromY+dy*i/steps,t=(BASE-y)/(st.height*SV);
     if(tool==='thick'){
-      if(!thicknessStartAllowed(x,t))continue;
+      if(!thicknessTarget(x,t))continue;
     }else if(tool==='trim'){
       if(!trimTouchCanStart?.(x,y))continue;
     }else if(tool==='sponge'){
@@ -2778,7 +2793,7 @@ cv.addEventListener("pointerdown",function(e){
   }
   var surfaceAnchor=st.stage==='throw'&&!secOn&&tool!=='thick'?hitSurface(ptr.x,ptr.y):null;ptr.surfaceAnchorT=surfaceAnchor?surfaceAnchor.v:null;ptr.surfaceAnchorY=ptr.y;
   ptr.smoothMoved=0;ptr.down=true; ptr.sx=ptr.x; ptr.sy=ptr.y; ptr.lx=ptr.x; ptr.ly=ptr.y; ptr.mouse=(e.pointerType==="mouse");
-  ptr.dipping=false; ptr.panning=false; ptr.paint=false; ptr.rotating=false; ptr.last=null; ptr.vx=0; ptr.vy=0; ptr.wall=null;
+  ptr.dipping=false; ptr.panning=false; ptr.paint=false; ptr.brushAnchor=null; ptr.rotating=false; ptr.last=null; ptr.vx=0; ptr.vy=0; ptr.wall=null;
   if(st.stage==="throw"){
     var onH=sculptTouchId===null&&onHeightHandle(ptr.x,ptr.y);
     if(st.target&&touchLeft()<=0&&(tool==="shape"||onH)){
@@ -2786,7 +2801,7 @@ cv.addEventListener("pointerdown",function(e){
       toast("모양 잡기를 다 썼어요. 두께 조절과 매끈하게는 더 할 수 있어요");
       return;
     }
-    ptr.mode=null; ptr.h0=st.height; ptr.changed=false; ptr.pathR=null; ptr.floor0=null; ptr.w0=null; ptr.off=0; ptr.smoothSide=null;ptr.smoothBase=null; ptr.invalidThickness=false; pushHist();
+    ptr.mode=null; ptr.h0=st.height; ptr.changed=false; ptr.pathR=null; ptr.floor0=null; ptr.w0=null; ptr.off=0; ptr.smoothSide=null;ptr.smoothBase=null; pushHist();
     ptr.decided=true;
     if(onH){ptr.mode="pull";}
     ptr.waitingForClay=e.pointerType==='touch'&&!onH;
@@ -2795,7 +2810,8 @@ cv.addEventListener("pointerdown",function(e){
     e.preventDefault();
   }else if(st.stage==="deco"){
     var hit=dTool==="move"?null:hitSurface(ptr.x,ptr.y);
-    if(hit){decoPush(dTool==="carve"?"c":(dTool==="erase"?"both":"p")); ptr.paint=true; applyDeco(hit,true);}
+    if(hit&&usesPrecisionBrush(e)){ptr.brushAnchor={hit:hit,x:ptr.x,y:ptr.y};}
+    else if(hit){decoPush(dTool==="carve"?"c":(dTool==="erase"?"both":"p")); ptr.paint=true; applyDeco(hit,true);}
     else{ptr.rotating=true;}
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
     e.preventDefault();
@@ -2837,6 +2853,13 @@ cv.addEventListener("pointermove",function(e){
     if(st.stage==="done"&&photoOn&&window.TodakRealPhoto)TodakRealPhoto.moveObject(ptr.x-ptr.lx,ptr.y-ptr.ly);
     else{CX+=ptr.x-ptr.lx;BASE+=ptr.y-ptr.ly;}
     ptr.lx=ptr.x;ptr.ly=ptr.y;dirty=cardDirty=true;
+  }else if(ptr.brushAnchor){
+    var start=ptr.brushAnchor;
+    if(!usesPrecisionBrush(e)||!brushTouchMoved(start,ptr.x,ptr.y))return;
+    var hit=hitSurface(ptr.x,ptr.y);
+    if(!hit)return;
+    ptr.brushAnchor=null;
+    decoPush("p");ptr.paint=true;applyDeco(start.hit,true);applyDeco(hit,false);
   }else if(ptr.paint){
     var hit=hitSurface(ptr.x,ptr.y);
     if(hit){applyDeco(hit,false);}else{ptr.last=null;}
@@ -2862,7 +2885,7 @@ function endDrag(e){
   if(st.stage==="done"&&ptr.rotating){cardDirty=true;}
   sculptTouchId=null;
   ptr.waitingForClay=false;
-  ptr.dipping=false; ptr.panning=false; ptr.down=false; ptr.contact=false; ptr.paint=false; ptr.rotating=false;
+  ptr.dipping=false; ptr.panning=false; ptr.down=false; ptr.contact=false; ptr.paint=false; ptr.brushAnchor=null; ptr.rotating=false;
   if(st.stage==="throw"&&(tool==="thick"||tool==="sponge"))showTips();
 }
 cv.addEventListener("pointerup",endDrag);
@@ -2941,7 +2964,7 @@ function setStage(s){
   setSheet(!compactTools);
   $("sheetBody").scrollTop=0;
   if(s==="deco"){$("hintText").textContent="도자기 위에 바로 그려 보세요"; touched=false; $("hint").classList.remove("gone");}
-  if(s==="throw"){$("hintText").textContent=tool==="thick"?"단면의 안쪽 벽을 잡고 밀고 당겨 다듬어요":"옆면을 좌우로 끌어 모양을 바꿔요"; ghostShow();}
+  if(s==="throw"){$("hintText").textContent=tool==="thick"?thicknessHint():"옆면을 좌우로 끌어 모양을 바꿔요"; ghostShow();}
   ptr.down=false; drops.length=0; wob=0; if(s!=="throw"){hist.length=0;}
   if(s!=="fire")stageEl.style.setProperty("--heat","0");
   if(s==="fire"){window.TodakRealPhoto?.warmBackground();fireBegin();}
@@ -3002,9 +3025,13 @@ function buildResult(){
 }
 
 /* ---------- 도구 설명: 고른 도구가 무엇을 바꾸는지 바로 아래에 보여 준다 ---------- */
+function thicknessHint(){
+  return document.documentElement.lang==='en'
+    ?"Drag down in the center to thin the base. Drag the inner wall sideways to adjust it."
+    :"가운데를 아래로 끌면 바닥이 얇아져요. 벽 두께는 안쪽 벽을 좌우로 움직여 조절해요.";
+}
 var TIPS={
   shape:"<b>손바닥으로 넓게 밀고 당겨 부드러운 곡선을 만들어요.</b> 바깥으로 당기면 흙이 늘어나고, 안쪽으로 밀면 좁아져요. 속 깊이는 바뀌지 않아요. ↕ 손잡이는 높이를 바꿔요.",
-  thick:"<b>오른쪽 단면의 안쪽 벽</b>을 잡고 밀고 당겨 다듬어요. 위아래로 움직이면 지나간 벽이 이어서 바뀌어요. 바닥 높이와 바깥 모양은 그대로예요.",
   sponge:"<b>표면의 잔굴곡과 물레 자국만 부드럽게 정리해요.</b> 강도로 다듬는 정도를 조절하고, 입구 가장자리도 문질러 살짝 둥글게 만들어요."
 };
 var DTIPS={
@@ -3017,10 +3044,10 @@ var DTIPS={
 var RTIPS=["손이 지나간 자리에 그려져요.","한 곳에 대면 그 높이로 한 바퀴 줄이 생겨요."];
 function showTips(){
   handControlUI();
-  var quickHint=document.querySelector(".quick-tool-hint");if(quickHint)quickHint.textContent=tool==="shape"?"옆면을 다듬고, 다음엔 ② 속·두께를 조절해요.":tool==="thick"?"단면의 안쪽 벽을 잡고 밀고 당겨 다듬어요.":"안쪽·바깥쪽 벽을 문질러 매끈하게 정리해요.";
+  var quickHint=document.querySelector(".quick-tool-hint");if(quickHint)quickHint.textContent=tool==="shape"?"옆면을 다듬고, 다음엔 ② 속·두께를 조절해요.":tool==="thick"?thicknessHint():"안쪽·바깥쪽 벽을 문질러 매끈하게 정리해요.";
   document.querySelectorAll("[data-quick]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.quick===tool));});
   $("heightHelp").hidden=tool!=="shape";
-  $("toolTip").innerHTML=tool==="thick"&&st.height-st.floor<=.05?"오른쪽 단면의 안쪽 벽을 잡고 좌우·위아래로 움직여 다듬어요. 바닥은 움직이지 않아요.":TIPS[tool]; $("dToolTip").innerHTML=DTIPS[dTool]; $("ringTip").innerHTML=RTIPS[dRing?1:0];
+  $("toolTip").innerHTML=tool==="thick"?thicknessHint():TIPS[tool]; $("dToolTip").innerHTML=DTIPS[dTool]; $("ringTip").innerHTML=RTIPS[dRing?1:0];
 }
 
 /* ---------- 조작 ---------- */
@@ -5897,16 +5924,83 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   if(texVer!==before)window.dispatchEvent(new Event('todak-stamp-placed'));
  }
  ['pointerup','pointercancel','lostpointercapture'].forEach(function(type){cv.addEventListener(type,finishStamp,true);});
- cv.addEventListener('pointerdown',function(e){if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;e.preventDefault();e.stopImmediatePropagation();if(st.stage==='done')return;if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}if(bottomActive!==null)return;pos(e);if(!bottomHit(ptr))return;bottomActive=e.pointerId;beginBottomStroke();cv.setPointerCapture(e.pointerId);toolPreview(e);if(e.pointerType==='touch')firstBottomTouch={x:ptr.x,y:ptr.y};else bottomStroke(ptr,true);},true);
- cv.addEventListener('pointermove',function(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();pos(e);toolPreview(e);if(firstBottomTouch){bottomStroke(firstBottomTouch,true);firstBottomTouch=null;}bottomPending={x:ptr.x,y:ptr.y};dirty=true;},true);
- function bottomEnd(e){if(bottomActive!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstBottomTouch&&e.type==='pointerup')bottomStroke(firstBottomTouch,true);firstBottomTouch=null;if(bottomPending){bottomStroke(bottomPending,false);bottomPending=null;}bottomActive=null;bottomLast=null;activeCursor.hidden=true;if(bottomChanged){bottomCommit();if(st.stage==='deco'&&dTool!=='erase'&&dTool!=='carve')markUsed();}else bottomHistory.pop();}
+ cv.addEventListener('pointerdown',function(e){
+  if(!bottom||['deco','glaze','done'].indexOf(st.stage)<0||e.button>0)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(st.stage==='done')return;
+  if(st.stage==='glaze'&&!glazeBrush){toast('도구통에서 붓칠 도구를 골라 주세요.');return;}
+  if(bottomActive!==null)return;
+  pos(e);if(!bottomHit(ptr))return;
+  bottomActive=e.pointerId;cv.setPointerCapture(e.pointerId);toolPreview(e);
+  var aimOnly=usesPrecisionBrush(e);
+  if(!aimOnly)beginBottomStroke();
+  if(e.pointerType==='touch')firstBottomTouch={x:ptr.x,y:ptr.y,aimOnly:aimOnly};else bottomStroke(ptr,true);
+ },true);
+ cv.addEventListener('pointermove',function(e){
+  if(bottomActive!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();pos(e);toolPreview(e);
+  if(firstBottomTouch){
+   if(firstBottomTouch.aimOnly){
+    if(!brushTouchMoved(firstBottomTouch,ptr.x,ptr.y)||!bottomHit(ptr))return;
+    beginBottomStroke();
+   }
+   bottomStroke(firstBottomTouch,true);firstBottomTouch=null;
+  }
+  bottomPending={x:ptr.x,y:ptr.y};dirty=true;
+ },true);
+ function bottomEnd(e){
+  if(bottomActive!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  bottomActive=null;activeCursor.hidden=true;
+  if(firstBottomTouch?.aimOnly){firstBottomTouch=null;return;}
+  if(firstBottomTouch&&e.type==='pointerup')bottomStroke(firstBottomTouch,true);
+  firstBottomTouch=null;
+  if(bottomPending){bottomStroke(bottomPending,false);bottomPending=null;}
+  bottomLast=null;
+  if(bottomChanged){bottomCommit();if(st.stage==='deco'&&dTool!=='erase'&&dTool!=='carve')markUsed();}else bottomHistory.pop();
+ }
  ['pointerup','pointercancel','lostpointercapture'].forEach(function(name){cv.addEventListener(name,bottomEnd,true);});
  ['deco','glaze'].forEach(function(s){var b=document.createElement('button');b.id='wheelBottom-'+s;b.type='button';b.className='chip';b.textContent='밑바닥 꾸미기';b.setAttribute('aria-pressed','false');$('wheelView-'+s).querySelector('.chips').insertBefore(b,$('topUndo-'+s));b.onclick=function(){bottom=true;top=false;loadBottom();refresh();dirty=true;};});
 
  function handles(){if(bottom)return false;return st.stage==='deco'&&top||st.stage==='glaze'&&glazeBrush;}
- cv.addEventListener('pointerdown',function(e){if(!handles()||e.button>0)return;toolPreview(e);e.preventDefault();e.stopImmediatePropagation();if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}if(active!==null)return;active=e.pointerId;beginTopStroke();cv.setPointerCapture(e.pointerId);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(e.pointerType==='touch')firstTopTouch=p;else paintTop(p,true);}else paintSide(p,true);},true);
- cv.addEventListener('pointermove',function(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();toolPreview(e);pos(e);var p={x:ptr.x,y:ptr.y};if(top){if(firstTopTouch){paintTop(firstTopTouch,true);firstTopTouch=null;}pendingTop=p;dirty=true;}else paintSide(p,false);},true);
- function end(e){if(active!==e.pointerId)return;e.preventDefault();e.stopImmediatePropagation();if(firstTopTouch&&e.type==='pointerup')paintTop(firstTopTouch,true);firstTopTouch=null;if(pendingTop){var pending=pendingTop;pendingTop=null;paintTop(pending,false);}active=null;activeCursor.hidden=true;last=null;ptr.last=null;if(st.stage==='glaze'&&changed&&Number($('glazeOpacity').value)>0)window.dispatchEvent(new CustomEvent('todak-glaze-painted'));if(top&&changed){commitOuterTop();commitTop();}else if(top){history.pop();}else {texVer++;dirty=cardDirty=true;}}
+ cv.addEventListener('pointerdown',function(e){
+  if(!handles()||e.button>0)return;
+  toolPreview(e);e.preventDefault();e.stopImmediatePropagation();
+  if(st.stage==='deco'&&dTool==='move'){toast('윗면은 고정된 시점이에요. 옆면 보기에서 돌릴 수 있어요.');return;}
+  if(active!==null)return;
+  active=e.pointerId;cv.setPointerCapture(e.pointerId);pos(e);
+  var p={x:ptr.x,y:ptr.y,aimOnly:usesPrecisionBrush(e)};
+  if(!p.aimOnly)beginTopStroke();
+  if(top){
+   if(e.pointerType==='touch')firstTopTouch=p;else paintTop(p,true);
+  }else paintSide(p,true);
+ },true);
+ cv.addEventListener('pointermove',function(e){
+  if(active!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();toolPreview(e);pos(e);
+  var p={x:ptr.x,y:ptr.y};
+  if(!top){paintSide(p,false);return;}
+  if(firstTopTouch){
+   if(firstTopTouch.aimOnly){
+    if(!brushTouchMoved(firstTopTouch,p.x,p.y)||!inTop(p))return;
+    beginTopStroke();
+   }
+   paintTop(firstTopTouch,true);firstTopTouch=null;
+  }
+  pendingTop=p;dirty=true;
+ },true);
+ function end(e){
+  if(active!==e.pointerId)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  active=null;activeCursor.hidden=true;
+  if(firstTopTouch?.aimOnly){firstTopTouch=null;return;}
+  if(firstTopTouch&&e.type==='pointerup')paintTop(firstTopTouch,true);
+  firstTopTouch=null;
+  if(pendingTop){var pending=pendingTop;pendingTop=null;paintTop(pending,false);}
+  last=null;ptr.last=null;
+  if(st.stage==='glaze'&&changed&&Number($('glazeOpacity').value)>0)window.dispatchEvent(new CustomEvent('todak-glaze-painted'));
+  if(top&&changed){commitOuterTop();commitTop();}else if(top){history.pop();}else {texVer++;dirty=cardDirty=true;}
+ }
  cv.addEventListener('pointerup',end,true);cv.addEventListener('pointercancel',end,true);cv.addEventListener('lostpointercapture',end,true);
  // Keep the kiln action on the actual door, outside the tool sheet.
  stageEl.appendChild($('openKiln'));
@@ -6119,7 +6213,7 @@ window.TodakDisplayAssets={shelf:{"wood": "renewal-assets/shelf-wood-two-tier.we
   showSavedPhoto();
   if(!viewer.open)viewer.showModal();
  },render:renderOrbit,turn:function(delta){yaw+=delta;orbitOrientation=orbitMultiply(orbitOrientation,[0,Math.sin(delta*.5),0,Math.cos(delta*.5)]);orbitQueue();window.dispatchEvent(new Event('todak-inspection-rotated'));},state:function(){return {yaw:yaw,pitch:pitch,zoom:zoom,orientation:orbitOrientation.slice()};}};
- window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;pendingTop=null;bottomActive=null;bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelStamp:cancelStamp,cancelGesture:function(commit){var changedSurface=active!==null&&changed||bottomActive!==null&&bottomChanged;if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top)history.pop();if(bottomActive!==null)bottomHistory.pop();active=bottomActive=null;firstTopTouch=firstBottomTouch=pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;return changedSurface;},surface:function(){return topSurface(topLayout());}};
+ window.TodakWheel={exportDraft:function(){return {top:top,bottom:bottom,glazeBrush:glazeBrush,glazeMode:glazeMode,checks:checks};},restoreDraft:function(s){s=s||{};active=null;last=null;firstTopTouch=pendingTop=null;bottomActive=null;firstBottomTouch=bottomPending=null;history=[];bottomHistory=[];loaded=st.topPaint||null;bottomLoaded={bottomPaint:st.bottomPaint||null,bottomCarve:st.bottomCarve||null};topVersion++;bottomVersion++;bottomReliefVersion++;topSurfaceKey=topBaseKey=bottomKey="";top=!!s.top;bottom=!top&&!!s.bottom;glazeBrush=!!s.glazeBrush;glazeMode=s.glazeMode==="brush"?"brush":s.glazeMode==="base"?"base":null;checks=!!s.checks;$("glazeBrush").checked=glazeBrush;refresh();},forms:forms,brushing:function(){return glazeBrush;},top:function(){return top;},layout:topLayout,bottom:function(){return bottom;},drawBottom:drawBottom,bottomLayout:bottomLayout,bottomLayer:bottomPaint,bottomRelief:bottomCarve,topRelief:topCarve,refreshTopRelief:function(){topCutVersion++;saveTopCut();dirty=cardDirty=true;},layer:topLayer,refresh:refresh,cancelStamp:cancelStamp,cancelGesture:function(commit){var changedSurface=active!==null&&!firstTopTouch?.aimOnly&&changed||bottomActive!==null&&!firstBottomTouch?.aimOnly&&bottomChanged;if(commit){var event={preventDefault:function(){},stopImmediatePropagation:function(){}};if(active!==null){event.pointerId=active;end(event);}if(bottomActive!==null){event.pointerId=bottomActive;bottomEnd(event);}return;}if(active!==null&&top&&!firstTopTouch?.aimOnly)history.pop();if(bottomActive!==null&&!firstBottomTouch?.aimOnly)bottomHistory.pop();active=bottomActive=null;firstTopTouch=firstBottomTouch=pendingTop=bottomPending=null;last=bottomLast=null;changed=bottomChanged=false;activeCursor.hidden=true;return changedSurface;},surface:function(){return topSurface(topLayout());}};
 })();
 
 
@@ -7922,7 +8016,7 @@ function freeReferenceTarget(){
  var guideStyle=document.createElement('style');guideStyle.textContent='#ui-shape-width{position:absolute;pointer-events:none;z-index:15;border:1px dashed #3155b6;border-radius:50%;transform:translate(-50%,-50%)}#ui-shape-width[hidden]{display:none!important}#ui-shape-width span{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:#fffdf5df;color:#284695;border-radius:5px;font:600 12px/1.4 system-ui;padding:2px 6px}';document.head.appendChild(guideStyle);
  var lastPoint=null,rangeTimer=0,rangeFrame=0,markerPointer=null;
  function isShaping(){return st.stage==='throw'&&(tool==='shape'&&!(ptr.down&&ptr.mode==='pull')||tool==='thick'&&secOn||tool==='trim'&&sculptTouchId===null&&!window.TodakBottomTrim?.active());}
- function validInnerPoint(point){var b=cv.getBoundingClientRect(),x=(point.x-b.left)*W/b.width,y=(point.y-b.top)*HC/b.height,cm=(BASE-y)/SV,t=clamp(cm/st.height,0,1),pad=clamp(16/SV,.4,1);return st.height-st.floor>.05&&cm>=st.floor+.02&&cm<=st.height+.25&&Math.abs(Math.abs(x-CX)/SV-innerAt(t))<=Math.max(pad*2,24/SV);}
+ function validInnerPoint(point){var b=cv.getBoundingClientRect(),x=(point.x-b.left)*W/b.width,y=(point.y-b.top)*HC/b.height;return !!thicknessTarget(x,(BASE-y)/(SV*st.height));}
  function hideRange(){markerPointer=null;range.hidden=true;widthGuide.hidden=true;clearTimeout(rangeTimer);}
  function showRange(point,temporary){
   if(!isShaping()||!ptr.down||markerPointer===null){hideRange();return;}
