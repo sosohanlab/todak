@@ -1719,10 +1719,13 @@ function shapeStartAllowed(x,t){
 }
 function thicknessTarget(x,t){
   var height=t*st.height;
-  if(st.height-st.floor<=.05||height<st.floor-.2||height>st.height+.25)return null;
+  var floorPad=Math.max(.2,12/SV);
+  if(height<st.floor-floorPad||height>st.height+.25)return null;
   var level=clamp(t,0,1),radius=Math.abs(x-CX)/SV,inner=innerAt(level);
-  // The center deepens the cavity. It must never grab a nearby wall.
-  if(radius<=Math.min(.7,Math.max(.15,inner*.5)))return "floor";
+  // The center remains usable even when the depth slider has filled the cavity.
+  if(radius<=Math.min(.7,Math.max(.15,inner*.5))||
+      Math.abs(height-st.floor)<=floorPad&&radius<inner*.75)return "floor";
+  if(st.height-st.floor<=.05)return null;
   var tolerance=Math.max(clamp(16/SV,.4,1)*2,24/SV);
   return height>=st.floor+.02&&Math.abs(radius-inner)<=tolerance?"wall":null;
 }
@@ -1801,12 +1804,12 @@ function touchClay(dt){
     return moved;
   }
   if(tool==="thick"){
-    if(st.height-st.floor<=.05)return 0;
     if(ptr.w0==null){
-      var startX=ptr.sx==null?ptr.x:ptr.sx,startY=ptr.sy==null?ptr.y:ptr.sy,level=(BASE-startY)/(SV*h),startT=clamp(level,0,1),startD=Math.abs(startX-CX)/SV;
+      var startX=ptr.sx==null?ptr.x:ptr.sx,startY=ptr.sy==null?ptr.y:ptr.sy,level=(BASE-startY)/(SV*h);
       ptr.thicknessTarget=thicknessTarget(startX,level);
       ptr.floor0=st.floor;
-      ptr.w0=st.inner.slice();ptr.wg=Array(N).fill(0);ptr.innerStart=st.inner.slice();ptr.innerTargets=st.inner.slice();ptr.innerLastRow=startT*(N-1);ptr.innerOffset=startD-heldProfileAt(st.inner,startT,false);ptr.innerLastRadius=heldProfileAt(st.inner,startT,false);ptr.innerSide=startX<CX?-1:1;
+      ptr.w0=st.inner.slice();ptr.wg=Array(N).fill(0);ptr.innerTargets=st.inner.slice();
+      ptr.innerLastRow=clamp(level,st.floor/h,1)*(N-1);ptr.innerLastDelta=0;ptr.innerSide=startX<CX?-1:1;
     }
     if(ptr.thicknessTarget==="floor"){
       var floorMin=Math.min(ptr.floor0,minimumClayFloor());
@@ -1818,17 +1821,23 @@ function touchClay(dt){
       return moved;
     }
     if(ptr.thicknessTarget!=="wall")return 0;
-    var heldRadius=(ptr.x-CX)*ptr.innerSide/SV-ptr.innerOffset;
+    row=Math.max(row,st.floor/rowH);
+    var wallDelta=(ptr.x-ptr.sx)*ptr.innerSide/SV;
     for(j=0;j<N;j++){
       if(j*rowH<st.floor-.01)continue;
       var nearest=clamp(j,Math.min(row,ptr.innerLastRow),Math.max(row,ptr.innerLastRow));dist=(j-nearest)*rowH;
       var weight=Math.abs(dist)>F*2.2?0:Math.exp(-dist*dist/(F*F*1.4));
-      if(weight>=ptr.wg[j]&&weight>0){var travel=row-ptr.innerLastRow,progress=Math.abs(travel)>.001?clamp((nearest-ptr.innerLastRow)/travel,0,1):1;var localRadius=ptr.innerLastRadius+(heldRadius-ptr.innerLastRadius)*progress;ptr.innerTargets[j]=clamp(ptr.innerStart[j]+(localRadius-heldProfileAt(ptr.innerStart,nearest/(N-1),false))*weight,0,innerLimitAt(j/(N-1),wallLimit()));ptr.wg[j]=weight;}
+      if(weight>=ptr.wg[j]&&weight>0){
+        var travel=row-ptr.innerLastRow,progress=Math.abs(travel)>.001?clamp((nearest-ptr.innerLastRow)/travel,0,1):1;
+        var localDelta=ptr.innerLastDelta+(wallDelta-ptr.innerLastDelta)*progress;
+        var limit=Math.max(ptr.w0[j],innerLimitAt(j/(N-1),wallLimit()));
+        ptr.innerTargets[j]=clamp(ptr.w0[j]+localDelta*weight,0,limit);ptr.wg[j]=weight;
+      }
       if(!ptr.wg[j])continue;
       var before=st.inner[j];st.inner[j]+=(ptr.innerTargets[j]-before)*k;delta=Math.abs(st.inner[j]-before);moved+=delta;
       if(delta>.0001)ptr.contact=true;
     }
-    ptr.innerLastRow=row;ptr.innerLastRadius=heldRadius;constrainInterior();
+    ptr.innerLastRow=row;ptr.innerLastDelta=wallDelta;
     return moved;
   }
   return moved;
@@ -2726,9 +2735,8 @@ function pos(e,startSculpt){
     sculptTouchId=onHeightHandle(ptr.x,ptr.y)?null:e.pointerId;
     sculptTouchLift=60;
     if(tool==='thick'){
-      var raisedY=Math.max(0,ptr.y-60*HC/rect.height);
-      var heightScale=st.height*SV;
-      if(!thicknessTarget(ptr.x,(BASE-raisedY)/heightScale)&&thicknessTarget(ptr.x,(BASE-ptr.y)/heightScale)){
+      // If the finger is already on a visible target, use it at the touched height.
+      if(thicknessTarget(ptr.x,(BASE-ptr.y)/(st.height*SV))){
         sculptTouchLift=0;
       }
     }
