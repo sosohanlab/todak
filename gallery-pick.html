@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>토닥 공방 · 내 진열장</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbfaf6;color:#203449;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}
+main{max-width:660px;margin:auto;padding:28px 20px}
+b,a{color:#28499f}
+h1{font-size:24px;margin:12px 0 6px}
+p{margin:4px 0 18px;color:#53647b}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:12px}
+button{background:white;color:inherit;border:1px solid #d9dfe7;border-radius:16px;padding:12px;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+section button{max-width:210px}
+button[aria-pressed=true]{border-color:#29499f;background:#edf3ff;box-shadow:inset 0 0 0 1px #29499f}
+img{width:100%;height:110px;object-fit:contain;display:block;margin:0 auto 8px}
+footer{position:sticky;bottom:0;background:#fbfaf6;padding:14px 0 max(10px,env(safe-area-inset-bottom));margin-top:12px}
+footer button{width:100%;background:#29499f;color:white;border:0;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+</style></head>
+<body><main>
+<b>토닥 공방</b><h1>내 진열장</h1>
+<p id="status" role="status">완성작을 확인하고 있어요.</p>
+<section aria-label="완성작"></section>
+<footer><button id="send" disabled hidden>가져오기</button><a href="./" hidden>토닥 공방 열기</a></footer>
+</main>
+<script type="module">
+const status=document.querySelector('#status'), list=document.querySelector('section'), send=document.querySelector('#send');
+const receiver=window.opener;
+const params=new URLSearchParams(location.hash.slice(1)),target=params.get('target'),nonce=params.get('nonce');
+function readShelf(){
+ return new Promise(resolve=>{
+  const req=indexedDB.open('todak.shelf-writes.v1');
+  req.onupgradeneeded=()=>req.transaction.abort();
+  req.onerror=req.onblocked=()=>resolve(null);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('shelf','readonly'),read=tx.objectStore('shelf').get('mullebang.v1');
+    tx.oncomplete=()=>resolve(read.result);
+    tx.onabort=()=>resolve(null);
+   }catch{resolve(null);}finally{db.close();}
+  };
+ });
+}
+async function getWorks(){
+ let local,db;
+ try{local=JSON.parse(localStorage.getItem('mullebang.v1'));}catch{}
+ try{db=await readShelf();}catch{}
+ const items=Array.isArray(db?.items)?[...db.items]:[];
+ if(!db||local?.todakShelfVersion!==1){
+  const known=new Set([...items.map(w=>w.id),...(db?.todakShelfRemoved||[])]);
+  for(const w of local?.items||[])if(!known.has(w.id))items.push(w);
+ }
+ return items.filter(w=>w?.id&&(w.full2||w.profile));
+}
+async function start(){
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(target));
+ const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ if(window.top!==window||!receiver||!nonce||hash!=='86bb750d05e5dbb453681f3fc918e1dedc97cd0fddde8f636943869cfa887bf2'){
+  status.textContent='모두의 진열장에서 ‘토닥 공방에서 가져오기’를 눌러 주세요.';return;
+ }
+ const works=await getWorks(),selected=new Set();
+ if(!works.length){
+  status.textContent='이 브라우저의 공방 진열장에 완성작이 없어요. 작품을 만든 브라우저에서 다시 열어 주세요.';
+  document.querySelector('a').hidden=false;return;
+ }
+ status.textContent='모두의 진열장으로 가져올 작품을 골라 주세요.';
+ send.hidden=false;
+ for(const work of works){
+  const button=document.createElement('button');
+  button.setAttribute('aria-pressed','false');
+  if(/^data:image\/(png|jpeg|webp);base64,/.test(work.thumb)){
+   const image=new Image();image.src=work.thumb;image.alt='';button.append(image);
+  }
+  button.append(work.name||work.full||'이름 없는 작품');
+  button.onclick=()=>{
+   if(selected.has(work))selected.delete(work);else selected.add(work);
+   button.setAttribute('aria-pressed',String(selected.has(work)));
+   send.disabled=!selected.size;
+   send.textContent=selected.size?selected.size+'점 가져오기':'가져오기';
+  };
+  list.append(button);
+ }
+ let timer;
+ window.addEventListener('message',e=>{
+  if(e.origin!==target||e.source!==receiver||e.data?.nonce!==nonce||e.data.type!=='todak-gallery-result')return;
+  clearTimeout(timer);
+  if(e.data.ok){list.hidden=true;send.hidden=true;status.textContent='가져왔어요. 모두의 진열장으로 돌아가 주세요.';window.close();}
+  else{send.disabled=false;status.textContent='저장 공간을 확인하거나 작품을 더 적게 골라 주세요.';}
+ });
+ send.onclick=()=>{
+  if(!selected.size||send.disabled)return;
+  const fields=['id','name','full','purpose','description','full2','shape','profile','color','c','thumb','visual','communityVisual','topPaint','bottomPaint','challengeScore','communityScore','score','creationMode'];
+  const items=Array.from(selected,w=>Object.fromEntries(fields.map(k=>[k,w[k]])));
+  send.disabled=true;
+  receiver.postMessage({type:'todak-gallery-selection',nonce,items},target);
+  timer=setTimeout(()=>{send.disabled=false;status.textContent='모두의 진열장을 다시 열고 가져오기를 눌러 주세요.';},6000);
+ };
+}
+start().catch(()=>{status.textContent='진열장을 열 수 없어요. 공방에 저장된 작품을 확인해 주세요.';});
+</script>
+</html>
